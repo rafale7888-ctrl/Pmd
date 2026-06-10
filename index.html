@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#f0f4f8"/>
+<title>CH-47D PMD 일일점검</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:#f0f4f8;color:#1a2332;font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif;min-height:100vh;overscroll-behavior:none;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:#e8edf3;}::-webkit-scrollbar-thumb{background:#c5cdd8;border-radius:2px;}
+textarea,input,button,select{font-family:inherit;}
+
+/* ── SCREEN ── */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:block;}
+
+/* ── HEADER ── */
+.hd{padding:11px 14px;display:flex;align-items:center;gap:8px;
+  border-bottom:1px solid #dde4ed;background:#f0f4f8;
+  position:sticky;top:0;z-index:20;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.hd-sub{font-size:9px;color:#9aabbc;letter-spacing:.15em;font-weight:700;text-transform:uppercase;}
+.hd-title{font-size:15px;font-weight:800;color:#1a2332;}
+.btn-back{background:#fff;border:1px solid #dde4ed;border-radius:8px;
+  color:#5c7491;padding:5px 10px;cursor:pointer;font-size:12px;font-weight:600;
+  white-space:nowrap;flex-shrink:0;}
+
+/* ── AC INFO BAR ── */
+.ac-bar{padding:10px 14px;background:#fff;border-bottom:2px solid #e2e9f2;
+  display:flex;gap:7px;}
+.fi-lbl{font-size:9px;color:#9aabbc;letter-spacing:.06em;margin-bottom:3px;font-weight:700;text-transform:uppercase;}
+.fi-inp{width:100%;background:#f6f9fc;border:1.5px solid #dde4ed;border-radius:8px;
+  color:#1a2332;padding:7px 9px;font-size:13px;outline:none;-webkit-appearance:none;}
+.fi-inp:focus{border-color:#3b82f6;}
+
+/* ── PROGRESS ── */
+.prog-ring{position:relative;flex-shrink:0;}
+.prog-ring-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;}
+
+/* ── AREA CARD (dashboard) ── */
+.area-card{background:#fff;border:1px solid #e2e9f2;border-radius:12px;
+  padding:13px 14px;margin-bottom:8px;cursor:pointer;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 1px 4px rgba(0,0,0,.04);transition:all .12s;-webkit-tap-highlight-color:rgba(0,0,0,.05);}
+.area-card:active{background:#f6f9fc;}
+.area-ring{position:relative;flex-shrink:0;}
+.area-ring-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;}
+
+/* ── CHECKLIST (area detail) ── */
+.cl-item{background:#fff;border:1px solid #e2e9f2;border-radius:10px;
+  margin-bottom:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.cl-item-hd{display:flex;align-items:flex-start;gap:8px;padding:11px 13px 0;}
+.cl-seq{font-size:10px;font-weight:800;letter-spacing:.06em;flex-shrink:0;margin-top:1px;}
+.cl-mod{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;
+  flex-shrink:0;margin-top:1px;background:#dbeafe;color:#1d4ed8;}
+.cl-mod.mod-n{background:#ede9fe;color:#5b21b6;}
+.cl-name{font-size:13px;font-weight:700;color:#1a2332;line-height:1.4;flex:1;}
+.cl-proc{font-size:12px;color:#5c7491;line-height:1.65;
+  padding:6px 13px 0 13px;}
+.cl-actions{display:flex;gap:0;border-top:1px solid #f0f4f8;margin-top:10px;}
+.cl-btn{flex:1;padding:9px 0;cursor:pointer;font-weight:700;font-size:12px;
+  border:none;background:#f6f9fc;color:#9aabbc;transition:all .12s;border-right:1px solid #e8edf3;}
+.cl-btn:last-child{border-right:none;}
+.cl-btn.pass{background:#10b981;color:#fff;}
+.cl-btn.fail{background:#ef4444;color:#fff;}
+.cl-btn.na{background:#64748b;color:#fff;}
+.cl-note-row{padding:0 12px 10px;}
+.cl-note{width:100%;background:#f6f9fc;border:1.5px solid #e2e9f2;border-radius:7px;
+  color:#1a2332;padding:7px 10px;font-size:12px;line-height:1.6;
+  resize:none;outline:none;margin-top:8px;}
+.cl-note:focus{border-color:#3b82f6;}
+
+/* ── STATUS BADGES ── */
+.badge{font-size:9px;padding:2px 6px;border-radius:4px;white-space:nowrap;font-weight:700;}
+.badge-pass{color:#059669;background:#d1fae5;}
+.badge-fail{color:#dc2626;background:#fee2e2;}
+.badge-na{color:#475569;background:#e2e8f0;}
+.badge-nosig{color:#d97706;background:#fef3c7;}
+.badge-sig{color:#059669;background:#d1fae5;}
+
+/* ── SIGNATURE ── */
+#sig-modal{display:none;position:fixed;inset:0;background:rgba(15,25,40,.7);
+  align-items:center;justify-content:center;z-index:100;padding:14px;}
+#sig-modal.open{display:flex;}
+.sig-box{background:#fff;border-radius:16px;width:100%;max-width:440px;padding:20px;
+  box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.lbl{color:#9aabbc;font-size:10px;margin-bottom:4px;letter-spacing:.06em;display:block;font-weight:700;}
+.txt-inp{width:100%;background:#f6f9fc;border:1.5px solid #dde4ed;border-radius:8px;
+  color:#1a2332;padding:8px 10px;font-size:13px;outline:none;}
+.txt-inp:focus{border-color:#3b82f6;}
+.sig-canvas-wrap{border-radius:10px;overflow:hidden;border:1.5px solid #dde4ed;position:relative;}
+#sig-canvas{display:block;width:100%;background:#f6f9fc;touch-action:none;cursor:crosshair;}
+.sig-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#c5cdd8;font-size:12px;pointer-events:none;}
+
+/* ── SUMMARY ── */
+.sum-tab{background:#f0f4f8;border:1.5px solid #dde4ed;border-radius:7px;
+  color:#9aabbc;padding:4px 9px;cursor:pointer;font-size:11px;font-weight:700;}
+.sum-tab.active{background:#1a2d4a;border-color:#1a2d4a;color:#fff;}
+.stat-box{flex:1;padding:12px 0;text-align:center;border-right:1px solid #e2e9f2;}
+.stat-box:last-child{border-right:none;}
+.sum-row{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;
+  border-radius:10px;margin-bottom:7px;border:1px solid #e2e9f2;background:#fff;cursor:pointer;}
+.sum-icon{width:26px;height:26px;border-radius:7px;flex-shrink:0;display:flex;
+  align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+.sum-note-txt{font-size:11px;color:#64748b;margin-top:4px;line-height:1.5;
+  background:#f8fafc;border-radius:6px;padding:4px 8px;border-left:2px solid #dde4ed;}
+.sum-sec{font-size:9px;font-weight:700;letter-spacing:.12em;color:#9aabbc;
+  margin:14px 0 7px;text-transform:uppercase;}
+.sum-empty{text-align:center;padding:40px 0;color:#c5cdd8;font-size:13px;}
+
+/* ── FAB ── */
+#fab{position:fixed;bottom:18px;right:14px;
+  background:#1a2d4a;border:none;border-radius:13px;padding:11px 16px;
+  font-weight:700;font-size:13px;cursor:pointer;color:#fff;
+  box-shadow:0 6px 20px rgba(26,45,74,.35);z-index:20;
+  display:flex;align-items:center;gap:6px;font-family:inherit;}
+
+/* ── SIG RESULT ── */
+.sig-result{text-align:center;padding:12px;background:#f0fdf4;
+  border:1px solid #86efac;border-radius:10px;margin-top:8px;}
+</style>
+</head>
+<body>
+
+<!-- ════ MAIN (area list) ════ -->
+<div id="screen-main" class="screen active">
+  <div class="hd" style="justify-content:space-between">
+    <div>
+      <div class="hd-sub">BH 55-1520-240-PMD · 2013-12-20</div>
+      <div class="hd-title">CH-47D 일일점검</div>
+    </div>
+    <div style="text-align:right">
+      <div id="main-pct" style="font-size:14px;font-weight:800;color:#38bdf8">0%</div>
+      <div id="main-cnt" style="font-size:10px;color:#9aabbc">0 / 0</div>
+    </div>
+  </div>
+
+  <!-- 항공기 정보 -->
+  <div class="ac-bar">
+    <div style="flex:1;min-width:60px">
+      <div class="fi-lbl">호  기</div>
+      <input class="fi-inp" id="ac-tail" placeholder="601호" type="text" oninput="saveAc()"/>
+    </div>
+    <div style="flex:1.5;min-width:100px">
+      <div class="fi-lbl">점검 일자</div>
+      <input class="fi-inp" id="ac-date" type="date" oninput="saveAc()"/>
+    </div>
+    <div style="flex:1;min-width:65px">
+      <div class="fi-lbl">기체 시간</div>
+      <input class="fi-inp" id="ac-hrs" placeholder="2847.5" type="number" step="0.1" oninput="saveAc()"/>
+    </div>
+  </div>
+
+  <!-- overall ring -->
+  <div style="padding:14px 14px 8px">
+    <div style="background:linear-gradient(135deg,#1a2d4a,#243d5e);border-radius:13px;
+      padding:14px 18px;display:flex;align-items:center;gap:16px;
+      box-shadow:0 4px 14px rgba(26,45,74,.25);margin-bottom:12px">
+      <div class="prog-ring">
+        <svg id="oring" width="66" height="66" style="transform:rotate(-90deg);flex-shrink:0">
+          <circle cx="33" cy="33" r="27" stroke="#0f1e30" stroke-width="5" fill="none"/>
+          <circle id="oring-c" cx="33" cy="33" r="27"
+            stroke="#38bdf8" stroke-width="5" fill="none"
+            stroke-dasharray="169.6" stroke-dashoffset="169.6"
+            stroke-linecap="round" style="transition:stroke-dashoffset .5s"/>
+        </svg>
+        <div class="prog-ring-txt" id="oring-pct" style="color:#38bdf8">0%</div>
+      </div>
+      <div style="flex:1">
+        <div style="font-size:10px;color:#7a9ab8;margin-bottom:5px;letter-spacing:.04em">전체 점검 진도율</div>
+        <div style="height:4px;background:#0f1e30;border-radius:2px;overflow:hidden;margin-bottom:5px">
+          <div id="oring-bar" style="height:100%;width:0%;border-radius:2px;transition:width .5s;
+            background:linear-gradient(90deg,#38bdf8,#0ea5e9)"></div>
+        </div>
+        <div id="oring-info" style="font-size:10px;color:#7a9ab8"></div>
+      </div>
+    </div>
+
+    <div style="font-size:9px;color:#9aabbc;letter-spacing:.12em;font-weight:700;text-transform:uppercase;margin-bottom:8px">
+      Inspection Areas
+    </div>
+    <div id="area-list"></div>
+    <div style="height:80px"></div>
+  </div>
+</div>
+
+<!-- ════ AREA DETAIL ════ -->
+<div id="screen-area" class="screen">
+  <div class="hd">
+    <button class="btn-back" onclick="goTo('main')">← 목록</button>
+    <div style="flex:1;padding:0 6px">
+      <div id="area-code-hd" style="font-size:9px;color:#9aabbc;font-weight:700;letter-spacing:.1em"></div>
+      <div id="area-name-hd" style="font-size:14px;font-weight:800;color:#1a2332"></div>
+    </div>
+    <div style="text-align:right;flex-shrink:0">
+      <div id="area-pct-hd" style="font-size:14px;font-weight:800"></div>
+      <div id="area-cnt-hd" style="font-size:10px;color:#9aabbc"></div>
+    </div>
+  </div>
+  <!-- 진행 바 -->
+  <div style="height:3px;background:#e2e9f2;overflow:hidden">
+    <div id="area-bar" style="height:100%;width:0%;transition:width .4s;background:#38bdf8"></div>
+  </div>
+  <div style="padding:12px 14px" id="cl-list">
+  </div>
+  <div id="sign-area" style="padding:0 14px 30px"></div>
+</div>
+
+<!-- ════ SUMMARY ════ -->
+<div id="screen-sum" class="screen">
+  <div class="hd" style="justify-content:space-between">
+    <button class="btn-back" onclick="goTo('main')">← 목록</button>
+    <div style="flex:1;padding:0 6px">
+      <div class="hd-sub">CH-47D · PMD</div>
+      <div class="hd-title">종합 현황</div>
+    </div>
+    <div style="display:flex;gap:5px">
+      <button class="sum-tab active" id="tab-fail"  onclick="switchTab('fail')">불합격</button>
+      <button class="sum-tab"        id="tab-notes" onclick="switchTab('notes')">특이사항</button>
+      <button class="sum-tab"        id="tab-all"   onclick="switchTab('all')">전체</button>
+    </div>
+  </div>
+  <div id="sum-ac" style="padding:8px 14px;background:#fff;border-bottom:1px solid #e2e9f2;
+    font-size:11px;color:#5c7491;display:flex;gap:12px;flex-wrap:wrap"></div>
+  <div id="sum-stats" style="display:flex;background:#fff;border-bottom:1px solid #e2e9f2"></div>
+  <div style="padding:12px 14px" id="sum-list"></div>
+  <div style="padding:0 14px 30px" id="sum-sigs"></div>
+</div>
+
+<!-- ════ SIGNATURE MODAL ════ -->
+<div id="sig-modal">
+  <div class="sig-box">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <div id="sig-dot" style="width:8px;height:8px;border-radius:50%;flex-shrink:0"></div>
+      <span id="sig-area-name" style="color:#1a2332;font-weight:800;font-size:14px"></span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+      <div><label class="lbl">성  명 *</label>
+        <input class="txt-inp" id="sig-name" placeholder="홍길동"/></div>
+      <div><label class="lbl">사  번</label>
+        <input class="txt-inp" id="sig-badge" placeholder="20241234"/></div>
+    </div>
+    <div style="color:#9aabbc;font-size:10px;margin-bottom:5px;font-weight:700;letter-spacing:.06em">서명 패드</div>
+    <div class="sig-canvas-wrap" id="sig-canvas-wrap">
+      <canvas id="sig-canvas" width="400" height="130"></canvas>
+      <div class="sig-hint" id="sig-hint">✎ 손가락으로 서명하세요</div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:5px">
+      <button onclick="clearSig()"
+        style="background:#e2e8f0;border:none;border-radius:6px;color:#64748b;font-size:11px;padding:3px 9px;cursor:pointer;font-weight:600">초기화</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button onclick="closeSig()" style="flex:1;background:transparent;border:1.5px solid #dde4ed;
+        border-radius:10px;color:#64748b;padding:11px;cursor:pointer;font-size:14px;font-weight:600">취소</button>
+      <button id="sig-ok" onclick="saveSig()" style="flex:2;border:none;border-radius:10px;
+        color:#fff;font-weight:700;padding:11px;cursor:pointer;font-size:14px">서명 완료</button>
+    </div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button id="fab" onclick="goTo('sum')">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+  </svg>
+  종합 현황
+</button>
+
+<script>
+// ══════════════════════════════════════════════════
+// DATA — BH 55-1520-240-PMD 원본 기반
+// ══════════════════════════════════════════════════
+const AREAS = [
+{id:1, code:"AREA 1", name:"조종석", sub:"Cockpit Area (Sta. 95 Forward)", accent:"#3b82f6", items:[
+  {seq:"1.1", mod:"ALL", proc:"좌측 조종사 좌석 어셈블리 및 구조, 쿠션, 안전벨트·하네스 상태 및 고정 확인. 관성 릴 정상 작동 확인. 조정 메커니즘 전 범위 작동 확인. 시트 트랙 고정·상태 확인. 조종사 안전모 상태(장착 시)."},
+  {seq:"1.2", mod:"1",   proc:"좌측 조종사 사이클릭 그립 고정, 스위치 상태 및 자유로운 움직임 확인."},
+  {seq:"1.3", mod:"1",   proc:"No.1 PDP 서킷 브레이커 확인. 예비 전구 박스 확인."},
+  {seq:"1.4", mod:"ALL", proc:"좌측 착탈식 도어 잠금장치(상·하단) 걸림 확인. 해제 핸들 닫힘 위치 확인. 슬라이딩 창 메커니즘 및 잠금 고정·작동·청결 확인."},
+  {seq:"1.5", mod:"ALL", proc:"좌측 풍전방지 유리 및 조종석 창 균열, 층분리, 크레이징, 스크래치, 변색 확인."},
+  {seq:"1.6", mod:"ALL", proc:"계기판 및 차광판 상태 확인."},
+  {seq:"1.7", mod:"ALL", proc:"비행조종장치 상태 및 고정 확인."},
+  {seq:"1.8", mod:"ALL", proc:"좌측 조종사 오버헤드 패널 상태 확인."},
+  {seq:"1.9", mod:"1",   proc:"나침반 및 나침반 카드, 중앙 계기판, 센터 콘솔 상태 확인."},
+  {seq:"1.10",mod:"1",   proc:"계기 범위 마크 정확성·판독성 확인. 계기 렌즈 균열·청결·풀림·미끄러짐 확인. 계기 고정 및 정상 위치 확인. 노브 고정·손상 확인."},
+  {seq:"1.11",mod:"1",   proc:"주차 브레이크 밸브 누유·고정(주차 브레이크 해제 상태) 확인. 조종 로드 및 레버 고정 확인. 스프링 고정·늘어짐·굽힘 확인. 주차 브레이크 재설정."},
+  {seq:"1.12",mod:"1",   proc:"조종사 계기판 및 차광판 상태 확인."},
+  {seq:"1.13",mod:"1",   proc:"조종사 비행조종장치 상태·고정 확인."},
+  {seq:"1.14",mod:"ALL", proc:"우측 풍전방지 유리 및 조종석 창 균열, 층분리, 크레이징, 스크래치, 변색 확인."},
+  {seq:"1.15",mod:"ALL", proc:"OAT(FAT) 게이지 상태·고정 확인."},
+  {seq:"1.16",mod:"ALL", proc:"우측 착탈식 도어 잠금장치(상·하단) 걸림 확인. 해제 핸들 닫힘 위치 확인. 슬라이딩 창 메커니즘 고정·작동·청결 확인."},
+  {seq:"1.17",mod:"1",   proc:"No.2 PDP 서킷 브레이커 확인."},
+  {seq:"1.18",mod:"ALL", proc:"휴대용 소화기 장착 및 유효성 확인."},
+]},
+{id:2, code:"AREA 1", name:"컴패니온웨이", sub:"Companionway Area (Sta. 95~120)", accent:"#6366f1", items:[
+  {seq:"1.19",mod:"ALL", proc:"우측 조종사 좌석 어셈블리·구조·쿠션·안전벨트 상태·고정 확인."},
+  {seq:"1.20",mod:"1",   proc:"부조종사 사이클릭 그립 고정·스위치 상태·움직임 확인."},
+  {seq:"1.21",mod:"ALL", proc:"항공기 지휘관 좌석 및 구조 고정·상태 확인. 안전벨트 마모·해짐·오일 적심 확인."},
+  {seq:"1.22",mod:"ALL", proc:"소화기 장착·유효성 확인."},
+  {seq:"1.23",mod:"ALL", proc:"전방 트랜스미션 하부(드립팬 제거) 누유·구성품·하드웨어 고정 확인. No.1 비행 유압 부스트 펌프 깨진 스크류·균열 확인. 펌프·호스 누유 확인."},
+  {seq:"1.24",mod:"ALL", proc:"전방 트랜스미션 주 윤활 필터 돌출 지시계 확인."},
+  {seq:"1.25",mod:"ALL", proc:"전방 트랜스미션 오일 냉각기(드립팬 제거) 구성품·하드웨어 고정·누유 확인."},
+  {seq:"1.26",mod:"ALL", proc:"전방 트랜스미션 동조 샤프트 어댑터(하부 흡기 덕트 제거) 균열·외부 충격 손상·하드웨어 고정 확인. 어댑터 주변 슬링 그리스 흔적 확인."},
+  {seq:"1.27",mod:"ALL", proc:"1단계 믹서 선반(드립팬 제거) 하부 이물질 확인."},
+  {seq:"1.28",mod:"1",   proc:"전방 트랜스미션 하부 동체 구조 국소 좌굴·균열 확인."},
+  {seq:"1.29",mod:"1",   proc:"전방 트랜스미션 토크 박스 구조 좌굴·균열·손상·부식·리벳 풀림·누락 확인."},
+  {seq:"1.30",mod:"ALL", proc:"1단계 믹싱 벨크랭크·링크 흠집·균열·찌그러짐·손상·부식·고정·간섭 흔적 확인. 컨트롤 스톱 고정·손상 확인. 인접 구역 이물질 확인."},
+  {seq:"1.31",mod:"1",   proc:"1단계 믹싱 컴플렉스 지지대 및 인접 구조 좌굴·균열 확인."},
+  {seq:"1.32",mod:"ALL", proc:"중간 비행조종 벨크랭크·링크 고정·균열·흠집·찌그러짐·손상·부식·마모 확인. 구조 지지대 마모·좌굴 확인."},
+  {seq:"1.33",mod:"ALL", proc:"하부 조종 압력 제어 모듈(No.1·2 비행유압계통) 누유·장착 하드웨어·커넥터 고정 확인."},
+  {seq:"1.34",mod:"ALL", proc:"ILCA 연결 링크 균열·베어링 이탈 확인. 하부 베어링 주변 단조 분리선 주의 점검."},
+  {seq:"1.35",mod:"ALL", proc:"ILCA 누유·균열·구성품 고정 확인. 링크 고정 확인. 구역 내 간섭 흔적·이물질 확인. 잼 센서 경고 지시계 돌출 확인."},
+  {seq:"1.36",mod:"1",   proc:"비행조종 격실 전기 배선·커넥터 고정 확인. 배선 마찰·지지·절연 균열·절단·해짐 확인. 단자 보드 이물질·균열·청결·커버 확인."},
+  {seq:"1.37",mod:"ALL", proc:"조종 댐퍼·CCDA·마그네틱 브레이크·링크·부싱·센터링 스프링·추력 디텐트 캡슐·제너레이터·추력 조종 위치 변환기 간섭 흔적·고정·손상 확인."},
+  {seq:"1.38",mod:"ALL", proc:"팔렛 고정·층분리·손상 확인. 인서트 정상 위치 이탈 확인."},
+  {seq:"1.39",mod:"ALL", proc:"터널 내 조종 링크·DASH 어셈블리·벨크랭크 손상·부식·균열·청결·고정 확인."},
+  {seq:"1.40",mod:"1",   proc:"이송 벨크랭크 고정·부식·기능 확인."},
+  {seq:"1.41",mod:"1",   proc:"에비오닉스 격실 통신·항법·ASE 장비 구성품·커넥터 상태·고정 확인."},
+  {seq:"1.42",mod:"1",   proc:"정압 튜브·전기 라인 상태·지지 확인. 흡기구 이물질 막힘 확인."},
+  {seq:"1.43",mod:"1",   proc:"에비오닉스 격실 구조 손상·균열·부식·패스너 풀림·누락 확인."},
+  {seq:"1.44",mod:"1",   proc:"윈치 격실 일반 상태·연료 라인·구성품 고정 확인."},
+  {seq:"1.45",mod:"1",   proc:"케이블 절단기 풀리 어셈블리 부식·하드웨어 고정 확인."},
+  {seq:"1.46",mod:"1",   proc:"윈치 훅·케이블 어셈블리 부식 확인. 훅 자유 회전·안전 걸쇠 고정 확인. 퀵 디스커넥트·가드 손상·고정 확인."},
+  {seq:"1.47",mod:"1",   proc:"윈치 태클 블록 부식·피팅 풀림 확인. 퀵 릴리즈 핀 자유로운 움직임 확인."},
+  {seq:"1.48",mod:"1",   proc:"카고 윈치 제어 밸브·압력 감압기·튜브·호스 누유·고정·손상 확인. 윈치 모터·브레이크 액추에이터 누유·고정 확인."},
+  {seq:"1.49",mod:"1",   proc:"히터 격실 구조(윈치 지지대 포함) 균열·손상·부식·패스너 확인."},
+  {seq:"1.50",mod:"1",   proc:"히터 연료 라인 마찰·손상·고정·지지 확인. 히터 배기 스택 과열 흔적·고정·손상 확인."},
+  {seq:"1.51",mod:"1",   proc:"히터 격실 전기 배선·커넥터 고정·마찰·지지·절연 확인. 단자 보드 상태·커버 확인."},
+]},
+{id:3, code:"AREA 2", name:"캐 빈", sub:"Cabin Area", accent:"#8b5cf6", items:[
+  {seq:"2.1", mod:"2",   proc:"하단 캐빈 출입문(스텝 포함) 손상·고정 확인. 안전 걸쇠 정상 작동 확인. 씰 열화·고정 확인. 개폐 메커니즘 정상 작동 확인."},
+  {seq:"2.2", mod:"2",   proc:"상단 캐빈 출입문 상태·씰 열화·고정 확인. 비상 패널 고정 확인. 트랙·롤러 마모·거칠음·손상·청결 확인. 개폐 메커니즘 정상 작동 확인."},
+  {seq:"2.3", mod:"ALL", proc:"비상구 패널 해제 메커니즘·패스너·부식 고정 확인. 씰 절단·균열·보안 확인. 경보 벨·등 상태·풀림 확인."},
+  {seq:"2.4", mod:"ALL", proc:"소화기 정상 장착·유효성 확인."},
+  {seq:"2.5", mod:"2",   proc:"변압-정류기 공기 흡입구(좌·우측) 이물질 막힘 확인."},
+  {seq:"2.6", mod:"ALL", proc:"비상구 등(좌·우) 정상 장착·유효성 확인."},
+  {seq:"2.7", mod:"2",   proc:"앵커 라인 어셈블리 끊어진 와이어·흠집 확인. 피팅·하드웨어 마모·균열 확인. 부착 구조 균열·찌그러짐 확인. 미장착 시 정상 보관 확인."},
+  {seq:"2.8", mod:"ALL", proc:"비상 탈출 도끼 보관 확인."},
+  {seq:"2.9", mod:"ALL", proc:"좌석 6개소 장착·유효성 확인."},
+  {seq:"2.10",mod:"2",   proc:"창문 고정·균열·청결 확인. 창문 씰 열화·절단·균열·고정 확인."},
+  {seq:"2.11",mod:"2",   proc:"접이식 좌석·안전벨트 정상 장착·유효성 확인."},
+  {seq:"2.12",mod:"2",   proc:"조종 그립·케이블 손상·마찰·커넥터 고정·정상 보관 확인."},
+  {seq:"2.13",mod:"2",   proc:"구조 해치 상·하단 도어 균열·손상·부식·청결·리벳 확인. 씰 열화·절단·균열·고정 확인. 하단 도어 작동·잠금 메커니즘 손상·고정·자유로운 작동 확인."},
+  {seq:"2.14",mod:"ALL", proc:"센터 카고훅 규정 공기압 확인. 유압 라인 누유·풀림 확인. 전기 커넥터 정상 장착 확인. 해제 캠 정상 위치·잠금 확인. 해제 케이블 정상 장착·절단·꼬임·마모 확인. 수동 해제 케이블 단말 스웨지 모두 풀림·마모·손상 확인."},
+  {seq:"2.15",mod:"2",   proc:"히터 배출구 이물질 막힘 확인."},
+  {seq:"2.16",mod:"2",   proc:"버퍼 보드 손상·고정 확인."},
+]},
+{id:4, code:"AREA 3", name:"램  프", sub:"Ramp Area", accent:"#ef4444", items:[
+  {seq:"3.1", mod:"3",   proc:"램프 제어 밸브·시퀀스 밸브·압력 작동 밸브·램프 액추에이터 고정·누유·손상 확인."},
+  {seq:"3.2", mod:"ALL", proc:"파워 스티어링·스위블 잠금 모듈 누유·구성품·커넥터 고정 확인. 장착 구조 균열·좌굴 확인. 어큐뮬레이터 정상 압력 확인."},
+  {seq:"3.3", mod:"3",   proc:"우측 연료·크로스피드 밸브·호스 상태·고정 확인."},
+  {seq:"3.4", mod:"ALL", proc:"유지보수 패널 트립된 칩 감지기·이물질 스크린·과열 바이트 지시계 확인. 유압 저장조 레벨 지시계(유틸리티·No.1·2 비행조종) 정상 유량 확인."},
+  {seq:"3.5", mod:"3",   proc:"유틸리티 파워 제어 모듈 누유·고정 확인. 펌프·호스 상태 확인. 필터 스크린 장착 확인. 필러 캡 고정 확인. 셀렉터 밸브 오프 위치 확인."},
+  {seq:"3.6", mod:"ALL", proc:"유압 핸드 펌프 누유·균열·고정 확인. 장착 하드웨어·구조 균열·손상·고정 확인. 펌프 핸들·링크 마모·정상 작동 확인."},
+  {seq:"3.7", mod:"ALL", proc:"유틸리티 압력 밸브 핸들 NORMAL 위치 확인. 저장조 감압 밸브 상태 확인."},
+  {seq:"3.8", mod:"3",   proc:"어큐뮬레이터 정상 압력 확인."},
+  {seq:"3.9", mod:"ALL", proc:"PTU 모듈 상태·정상 압력 확인."},
+  {seq:"3.10",mod:"ALL", proc:"파워 트랜스퍼 유닛 모듈 누유·마운트·호스·전기 커넥터 고정 확인. 장착 구조 균열·균열 확인."},
+  {seq:"3.11",mod:"ALL", proc:"어큐뮬레이터 하우징·매니폴드·마운트 누유·손상·균열·고정 확인. 인접 구역 좌굴·균열 확인."},
+  {seq:"3.12",mod:"ALL", proc:"후방 트랜스미션 드립팬 상태·잔류 유체 확인."},
+  {seq:"3.13",mod:"ALL", proc:"후방 트랜스미션 시창 정상 오일 레벨 확인. ※ 과충전 방지: 정지 후 30분 후 확인."},
+  {seq:"3.14",mod:"ALL", proc:"후방 트랜스미션 입력 샤프트 어댑터·플레이트 균열·손상 확인. 어댑터 주변 슬링 그리스 흔적 확인."},
+  {seq:"3.15",mod:"ALL", proc:"후방 동조 샤프트 마찰·흠집·손상 확인. 어댑터·플레이트 균열·하드웨어 고정 확인. 쇼크 마운트 고정·움직임·러버 절단·균열·금속 분리·브래킷 접촉 흔적 확인. 베어링 과열 흔적·지지 브래킷 확인. 리테이너 너트 코터 핀 확인."},
+  {seq:"3.16",mod:"ALL", proc:"후방 캐빈 전역 비행조종 링크·벨크랭크 고정·손상·부식 확인. 연결 링크 스웨지 인서트 풀림 흔적 확인."},
+  {seq:"3.17",mod:"ALL", proc:"STA 534(좌·우) 벨크랭크 지지대·인접 구조 고정·부식·균열 확인."},
+  {seq:"3.18",mod:"ALL", proc:"소화 용기 압력·와이어 커넥터 확인. 시스템 배관 고정·상태 확인."},
+  {seq:"3.19",mod:"3",   proc:"유틸리티 유압 압력 제어 모듈 하우징 누유·구성품 고정 확인. 장착 구조 균열·좌굴·손상 확인."},
+  {seq:"3.20",mod:"ALL", proc:"유틸리티 유압 압력 필터 돌출 경고 지시계 확인."},
+  {seq:"3.21",mod:"3",   proc:"유틸리티 유압 리턴 모듈 하우징·장착 구조·트랜스퍼 실린더 누유·균열·좌굴·손상·구성품 고정 확인."},
+  {seq:"3.22",mod:"ALL", proc:"유틸리티 유압 리턴 필터·펌프 결함 지시계(2개) 돌출 경고 지시계 확인."},
+  {seq:"3.23",mod:"ALL", proc:"후방 트랜스미션·압력 스위치·인접 구역 구성품·하드웨어 고정·누유·손상 확인."},
+  {seq:"3.24",mod:"ALL", proc:"후방 트랜스미션 상단 커버·마운트 러그·마운트 하드웨어 고정·균열·좌굴·부식 확인."},
+  {seq:"3.25",mod:"ALL", proc:"STA 575 RBL 22.00 ~ STA 534 RBL 8.00, LBL 8.00 사이 트랜스미션 지지 구조 균열·손상·리벳 확인."},
+  {seq:"3.26",mod:"ALL", proc:"No.2 비행 유압 부스트 펌프 깨진 스크류·균열 확인. 펌프·호스 누유 확인."},
+  {seq:"3.27",mod:"ALL", proc:"유압 펌프 몸체 깨진 스크류·균열 확인. 호스 누유 확인."},
+  {seq:"3.28",mod:"ALL", proc:"후방 트랜스미션 탑재 발전기(좌·우) 고정·풀린 하드웨어·오일 누유·과열 흔적 확인. ※ 기온 0°C 이하 시 발전기 3~9시 방향 균열 특별 점검."},
+  {seq:"3.29",mod:"ALL", proc:"발전기 배선 부착 고정·마찰 확인. 단자 커버 균열·장착 확인."},
+  {seq:"3.30",mod:"ALL", proc:"구역 전체 구조 형성재·세로재 좌굴·균열·손상·부식·패스너 확인. STA 482·534·575 형성재 상단 캡 균열 특별 점검."},
+  {seq:"3.31",mod:"ALL", proc:"구역 전체 배선·커넥터 고정·마찰·지지·절단·절연 확인."},
+  {seq:"3.32",mod:"ALL", proc:"후방 트랜스미션 주 윤활 필터 돌출 경고 지시계 확인."},
+  {seq:"3.33",mod:"ALL", proc:"후방 트랜스미션 오일 냉각기 어셈블리 상태·누유·이물질·손상된 코어·고정 확인. 냉각 팬·덕트 고정·균열·손상 확인."},
+  {seq:"3.34",mod:"3",   proc:"후방 트랜스미션 액세스 도어 패스너 정상 작동·고정 확인."},
+  {seq:"3.35",mod:"3",   proc:"APU 전자 제어 장치·마운트 상태·고정 확인. 전기 배선·커넥터 손상·마찰·고정 확인."},
+  {seq:"3.36",mod:"3",   proc:"APU 모터/펌프 누유 확인. 유압 라인 마찰·지지 확인."},
+  {seq:"3.37",mod:"ALL", proc:"APU 연료·오일 누유 확인. 마운트 고정·손상 확인. APU 공기 흡입구·배기구 이물질 확인. 테일파이프 클로저 플레이트 간극 확인. 드레인 라인 막힘 확인. 배선·엔진 하네스 마찰·풀림·마모·지지 확인. 커넥터 고정 확인. 오일 탱크 시창 정상 오일 레벨 확인. 발전기·공기 덕트·스크린 고정·손상 확인. APU 배기구 과열 흔적 확인."},
+  {seq:"3.38",mod:"ALL", proc:"비상 출구 등 정상 장착·상태 확인."},
+  {seq:"3.39",mod:"3",   proc:"APU 구성품 고정·풀린 하드웨어 확인. 드레인 라인 막힘 확인. APU 하우징·커버·브래킷 균열·찌그러짐·변형 확인."},
+  {seq:"3.40",mod:"3",   proc:"경보 벨·등 상태·고정 확인."},
+  {seq:"3.41",mod:"ALL", proc:"APU 비상 차단 밸브 열림 위치 확인."},
+]},
+{id:5, code:"AREA 4", name:"우측 동체", sub:"Right Fuselage Area", accent:"#f97316", items:[
+  {seq:"4.1", mod:"4",   proc:"No.1 비행조종·유틸리티 시스템 지상 시험 연결부 누유 확인. 더스트 캡·패널 고정·청결 확인."},
+  {seq:"4.2", mod:"4",   proc:"후방 착륙장치 스트럿 드레인 라인 손상·이물질 막힘 확인."},
+  {seq:"4.3", mod:"ALL", proc:"후방 착륙장치 스트럿 누유·노출 피스톤 오염·정상 연장(육안) 확인. 장착 구조 상태 확인."},
+  {seq:"4.4", mod:"ALL", proc:"후방 착륙장치 지지 구조 좌굴·균열·부식·풀린 하드웨어 확인."},
+  {seq:"4.5", mod:"4",   proc:"후방 착륙장치 드래그 링크 고정·균열·부식·흠집·찌그러짐·비틀림·베어링 이탈 확인. 전방 끝단 상·하 볼트홀 3인치 반경 내 균열 흔적 검사."},
+  {seq:"4.6", mod:"ALL", proc:"지면 접촉 근접 스위치·브래킷·타깃·링크 고정·손상·부식·과도한 유격 확인."},
+  {seq:"4.7", mod:"ALL", proc:"스위블 잠금·스위블 하우징·파워 스티어링 액추에이터 어셈블리 누유 확인."},
+  {seq:"4.8", mod:"ALL", proc:"후방 착륙장치 브레이크·브레이크 호스 누유·마찰·손상·디스크 패드 마모 확인."},
+  {seq:"4.9", mod:"4",   proc:"후방 착륙장치 휠 상태·부식 확인. 도장 벗겨짐·박리 확인. 볼트 실런트 확인. 액슬 하우징 리테이닝 볼트 고정·부식 확인."},
+  {seq:"4.10",mod:"ALL", proc:"후방 착륙장치 타이어 정상 공기압 확인. 절단·물집·미끄러짐·마모 확인. (TM 55-2620-200-24 참조)"},
+  {seq:"4.11",mod:"4",   proc:"엔진 작업 플랫폼 지지 스트럿 상태·고정·핀 정상 작동·잠금 메커니즘 고정·정상 작동 확인."},
+  {seq:"4.12",mod:"ALL", proc:"후방 카고훅 자유로운 움직임·청결·손상·부식 확인. 범퍼 상태·고정 확인. 구조 부착 피팅 청결 확인. 훅 잠금 메커니즘 잠금 위치 확인. 수동 해제 케이블 볼 피팅-레버 간 충분한 간극 확인(점검창). 전기 하네스·해제 케이블 정상 장착·절단·꼬임·마모 확인. 잠금 롤러 자유로운 작동 확인."},
+  {seq:"4.13",mod:"4",   proc:"우측 연료 탱크 포드 누유 흔적 확인. 필러 캡 고정 확인. 탱크 벤트 손상·막힘 확인. 섬프 드레인 누유 확인."},
+  {seq:"4.14",mod:"4",   proc:"포드 외피 찌그러짐·균열·공극·부식·외피 하부 잔류 유체 흔적 확인."},
+  {seq:"4.15",mod:"4",   proc:"정전기 방지 튜브 완전히 함몰 확인. 추진제 용기 규정 압력·출구 튜브 이물질 막힘·연료 누유 확인."},
+  {seq:"4.16",mod:"4",   proc:"정압 포트 이물질 막힘·손상 확인."},
+  {seq:"4.17",mod:"ALL", proc:"항법등·NVG등 상태 확인."},
+  {seq:"4.18",mod:"4",   proc:"항법 패널·등 고정·스위치·급유 노즐 캡 확인. 연료 누유 흔적 확인."},
+  {seq:"4.19",mod:"ALL", proc:"전방 착륙장치 지지 구조 좌굴·균열·부식·풀린 하드웨어 확인. 토크 암 고정 확인."},
+  {seq:"4.20",mod:"ALL", proc:"전방 착륙장치 스트럿 누유·청결·정상 연장(육안) 확인. 장착 구조 상태 확인."},
+  {seq:"4.21",mod:"ALL", proc:"전방 착륙장치 브레이크·브레이크 호스 누유·마찰·손상·디스크 패드 마모 확인."},
+  {seq:"4.22",mod:"4",   proc:"전방 착륙장치 휠 균열·부식 확인. 도장 확인. 볼트 실런트 확인."},
+  {seq:"4.23",mod:"ALL", proc:"전방 착륙장치 타이어 정상 공기압(게이지) 확인. 절단·물집·미끄러짐·마모 확인."},
+  {seq:"4.24",mod:"ALL", proc:"전방 카고훅 자유로운 움직임·청결·손상·부식 확인. 범퍼 상태·고정 확인. 훅 잠금 메커니즘 잠금 위치 확인. 수동 해제 케이블 간극 확인. 전기 하네스·해제 케이블 정상 장착·절단·꼬임·마모 확인. 잠금 롤러 자유로운 작동 확인."},
+  {seq:"4.25",mod:"4",   proc:"동체 드레인 플러그 개방하여 유체 확인 후 폐쇄."},
+  {seq:"4.26",mod:"ALL", proc:"안테나·지지대 손상·고정·청결 확인."},
+  {seq:"4.27",mod:"ALL", proc:"우측 포드 전기 전원 장치 장착 고정 확인. 커넥터 정상 장착·고정 확인."},
+  {seq:"4.28",mod:"4",   proc:"히터 공기 흡입구·배기구 이물질 막힘 확인. 배기구 과열 흔적 확인."},
+  {seq:"4.29",mod:"4",   proc:"히터 드레인 이물질 막힘·실런트 확인."},
+  {seq:"4.30",mod:"4",   proc:"액세스 도어·패널 손상 확인. 잠금 메커니즘 고정·정상 작동 확인. 씰 절단·찢어짐·균열·고정 확인."},
+  {seq:"4.31",mod:"ALL", proc:"전체 구역 구조 손상·외피 균열·찌그러짐·좌굴·리벳 풀림·누락·부식 흔적 확인."},
+  {seq:"4.32",mod:"4",   proc:"전체 구역 도장 벗겨짐·박리 확인. 스텐실·데칼 상태 확인."},
+]},
+{id:6, code:"AREA 5", name:"노  즈", sub:"Nose Area", accent:"#eab308", items:[
+  {seq:"5.1", mod:"ALL", proc:"우측 AFCS 슬립스트림(요) 포트 손상·이물질 막힘 확인."},
+  {seq:"5.2", mod:"5",   proc:"노즈 도어 손상·고정·변형·잠금 메커니즘 자유로운 움직임 확인. 닫힘·잠금 상태 확인."},
+  {seq:"5.3", mod:"5",   proc:"노즈 격실 배선·커넥터 고정·마찰·지지·절연 확인. 단자 보드 상태·커버 확인. 피토-정압·AFCS 튜브 정상 연결·지지·손상 확인."},
+  {seq:"5.4", mod:"5",   proc:"부조종사 브레이크 실린더 누유·고정 확인. 호스 누유·정상 배관 확인."},
+  {seq:"5.5", mod:"5",   proc:"이송 밸브 누유·고정 확인."},
+  {seq:"5.6", mod:"5",   proc:"쇼크 업소버 고정 확인. 지지 구조 균열·풀린 하드웨어 확인."},
+  {seq:"5.7", mod:"ALL", proc:"노즈 구역 구조 손상·외피 균열·리벳·찌그러짐·부식 흔적 확인. 도장·스텐실·데칼 확인."},
+  {seq:"5.8", mod:"ALL", proc:"노즈·조종석 창문 청결·균열·스크래치·변색 확인."},
+  {seq:"5.9", mod:"ALL", proc:"와이퍼 블레이드 상태·고정·손상 확인."},
+  {seq:"5.10",mod:"ALL", proc:"탑재 안테나 손상·고정 확인."},
+  {seq:"5.11",mod:"ALL", proc:"좌측 AFCS 슬립스트림(요) 포트 손상·이물질 막힘 확인."},
+  {seq:"5.12",mod:"ALL", proc:"항법등 손상·고정 확인."},
+]},
+{id:7, code:"AREA 6", name:"좌측 동체", sub:"Left Fuselage Area", accent:"#10b981", items:[
+  {seq:"6.1", mod:"6",   proc:"피토-정압·AFCS 슬립스트림 시스템 드레인 라인·드레인 캡 장착·고정 확인."},
+  {seq:"6.2", mod:"ALL", proc:"안테나·지지대 손상·풀림 확인. 도플러 안테나 이물질 확인."},
+  {seq:"6.3", mod:"6",   proc:"No.1 비행조종 시스템 지상 시험 연결부 누유·더스트 캡·패널 고정 확인."},
+  {seq:"6.4", mod:"ALL", proc:"니켈 카드뮴 배터리·배터리 충전기·커넥터 손상·고정·부식·청결·누액 흔적 확인. 배터리 충전기 트립 바이트 지시계 확인. ※ 배터리 상단 커버 열지 말 것. SLAB 배터리는 섬프 자에 산성 용액 넣지 말 것."},
+  {seq:"6.5", mod:"6",   proc:"배터리 섬프 자·튜브 누유·고정·충분한 산성 용액 확인."},
+  {seq:"6.6", mod:"ALL", proc:"좌측 포드 전기 전원 장치 장착 고정 확인. 커넥터 정상 장착·고정 확인."},
+  {seq:"6.7", mod:"ALL", proc:"정압 포트 이물질 막힘·손상 확인."},
+  {seq:"6.8", mod:"ALL", proc:"좌측 항법등·NVG등 상태 확인."},
+  {seq:"6.9", mod:"ALL", proc:"전방 착륙장치 지지 구조 좌굴·균열·부식·풀린 하드웨어 확인. 토크 암 고정 확인."},
+  {seq:"6.10",mod:"ALL", proc:"전방 착륙장치 스트럿 누유·청결·정상 연장(육안) 확인. 장착 구조 상태 확인."},
+  {seq:"6.11",mod:"ALL", proc:"전방 착륙장치 브레이크·브레이크 호스 누유·마찰·손상·디스크 패드 마모 확인."},
+  {seq:"6.12",mod:"6",   proc:"전방 착륙장치 휠 균열·부식 확인. 도장 확인. 볼트 실런트 확인."},
+  {seq:"6.13",mod:"ALL", proc:"전방 착륙장치 타이어 정상 공기압·절단·물집·미끄러짐·마모 확인."},
+  {seq:"6.14",mod:"6",   proc:"착륙등 고정·손상·잔류 수분 확인. 드레인 홀 플러그 고정 확인."},
+  {seq:"6.15",mod:"6",   proc:"동체 드레인 플러그 개방하여 유체 확인 후 폐쇄."},
+  {seq:"6.16",mod:"ALL", proc:"좌측 연료 탱크 포드 누유 흔적 확인. 필러 캡 고정 확인. 탱크 벤트 손상·막힘 확인. 섬프 드레인 누유 확인."},
+  {seq:"6.17",mod:"6",   proc:"포드 외피 찌그러짐·균열·공극·부식·잔류 유체 흔적 확인."},
+  {seq:"6.18",mod:"6",   proc:"정전기 방지 튜브 완전히 함몰 확인. 추진제 용기 규정 압력·출구 튜브 이물질·연료 누유 확인."},
+  {seq:"6.19",mod:"ALL", proc:"후방 착륙장치 스트럿 누유·청결·정상 연장(육안)·베어링 이탈 확인. 구조 상태 확인."},
+  {seq:"6.20",mod:"ALL", proc:"후방 착륙장치 지지 구조 좌굴·균열·부식·풀린 하드웨어 확인."},
+  {seq:"6.21",mod:"6",   proc:"후방 착륙장치 드래그 링크 고정·균열·부식·흠집·찌그러짐·비틀림·베어링 이탈 확인. 전방 끝단 볼트홀 3인치 반경 내 균열 검사."},
+  {seq:"6.22",mod:"ALL", proc:"지면 접촉 근접 스위치·브래킷·타깃·링크 고정·손상·부식·과도한 유격 확인."},
+  {seq:"6.23",mod:"ALL", proc:"스위블 잠금·스위블 하우징 누유 확인."},
+  {seq:"6.24",mod:"ALL", proc:"후방 착륙장치 브레이크·브레이크 호스 누유·마찰·손상·디스크 패드 마모 확인."},
+  {seq:"6.25",mod:"6",   proc:"후방 착륙장치 휠 상태·부식 확인. 도장·볼트 실런트·액슬 하우징 볼트 고정·부식·스핀들 내부 확인."},
+  {seq:"6.26",mod:"ALL", proc:"후방 착륙장치 타이어 정상 공기압 확인. 절단·물집·미끄러짐·마모 확인."},
+  {seq:"6.27",mod:"ALL", proc:"정적 접지 와이어 고정·접지 접촉 확인."},
+  {seq:"6.28",mod:"6",   proc:"유체 드레인 라인 손상·이물질 막힘 확인."},
+  {seq:"6.29",mod:"6",   proc:"엔진 작업 플랫폼 지지 스트럿 상태·고정·핀 정상 작동·잠금 메커니즘 확인."},
+  {seq:"6.30",mod:"ALL", proc:"액세스 도어·패널 손상 확인. 잠금 메커니즘 고정·정상 작동 확인. 씰 절단·찢어짐·균열·고정 확인."},
+  {seq:"6.31",mod:"ALL", proc:"전체 구역 구조 손상·외피 균열·찌그러짐·좌굴·리벳 풀림·누락·부식 흔적 확인."},
+  {seq:"6.32",mod:"6",   proc:"전체 구역 도장 벗겨짐·박리 확인. 스텐실·데칼 상태 확인."},
+]},
+{id:8, code:"AREA 7", name:"1번 엔진 (하부)", sub:"No.1 Engine Area (Lower)", accent:"#06b6d4", items:[
+  {seq:"7.1", mod:"ALL", proc:"엔진 흡입구 스크린 이물질·균열·손상·풀린 하드웨어·정상 장착 확인."},
+  {seq:"7.2", mod:"ALL", proc:"엔진 흡입구 하우징·덕트 이물질·FOD·손상 확인. 압축기 블레이드·고정자 가시 부위 손상·이물질 확인. 흡입구 하우징 스트럿·마운트 패드 균열 확인."},
+  {seq:"7.3", mod:"ALL", proc:"엔진 오일 탱크 규정 레벨 확인. 과충전 금지. ※ 정지 후 30분 초과 시 엔진 가동 후 확인."},
+  {seq:"7.4", mod:"ALL", proc:"연료 필터 바이패스 지시계 돌출 확인. 돌출 시 오염된 연료 시스템 점검."},
+  {seq:"7.5", mod:"ALL", proc:"오일 필터 바이패스 지시계 돌출 확인. 돌출 시 오염된 오일 시스템 점검."},
+  {seq:"7.6", mod:"ALL", proc:"화재 감지 시스템 감지 소자 구역 전체 마찰·손상·풀림 확인."},
+  {seq:"7.7", mod:"ALL", proc:"외측·후방 엔진 마운트·드래그 링크 고정 확인. 드래그 링크 유격 시 교범 참조. 후방 마운트 지지대 존재·상태 확인."},
+  {seq:"7.8", mod:"ALL", proc:"퀵 디스커넥트 선반 포함 구역 전체 호스 누유·마찰·풀림 확인."},
+  {seq:"7.9", mod:"ALL", proc:"엔진·액세서리 기어박스 구역 누유·손상·고정 확인."},
+  {seq:"7.10",mod:"7",   proc:"주 전기·점화·열전대 하네스 고정·손상·마찰 확인."},
+  {seq:"7.11",mod:"7",   proc:"압축기 하우징·에어 디퓨저 가시 부위 손상·고정 확인."},
+  {seq:"7.12",mod:"7",   proc:"연소실 하우징·방화 차폐막 균열·열점·화상 부위·좌굴 확인."},
+  {seq:"7.13",mod:"7",   proc:"열전대 버스 바 손상·고정 확인."},
+  {seq:"7.14",mod:"7",   proc:"주 연료 매니폴드 고정·누유 흔적 확인."},
+  {seq:"7.15",mod:"7",   proc:"엔진 카울링 균열·마찰·비틀림·풀린 패스너 확인. 힌지·인접 구조 힌지 핀·균열·마모·리벳 확인. 마찰 방지 스트립·씰 열화·고정 확인."},
+  {seq:"7.16",mod:"ALL", proc:"엔진 카울링 고정·닫힘·잠금 확인."},
+  {seq:"7.17",mod:"7",   proc:"NVG등 상태 확인."},
+]},
+{id:9, code:"AREA 8", name:"2번 엔진 (하부)", sub:"No.2 Engine Area (Lower)", accent:"#0ea5e9", items:[
+  {seq:"8.1", mod:"ALL", proc:"엔진 흡입구 스크린 청결·균열·손상·풀린 하드웨어·정상 장착 확인."},
+  {seq:"8.2", mod:"ALL", proc:"엔진 흡입구 하우징·덕트 이물질·FOD·손상 확인. 압축기 블레이드·고정자 가시 부위 손상·이물질 확인. 흡입구 하우징 스트럿·마운트 패드 균열 확인."},
+  {seq:"8.3", mod:"ALL", proc:"외측·후방 엔진 마운트·드래그 링크 고정 확인. 후방 마운트 지지대 존재·상태 확인."},
+  {seq:"8.4", mod:"ALL", proc:"연료 필터 바이패스 지시계 돌출 확인. 돌출 시 오염 연료 시스템 점검."},
+  {seq:"8.5", mod:"ALL", proc:"오일 필터 바이패스 지시계 돌출 확인. 돌출 시 오염 오일 시스템 점검."},
+  {seq:"8.6", mod:"ALL", proc:"화재 감지 시스템 감지 소자 마찰·손상·고정 확인."},
+  {seq:"8.7", mod:"ALL", proc:"퀵 디스커넥트 포함 구역 전체 호스 누유·마찰·고정 확인."},
+  {seq:"8.8", mod:"ALL", proc:"엔진·액세서리 기어박스 구역 누유·손상·고정 확인."},
+  {seq:"8.9", mod:"8",   proc:"주 전기·점화·열전대 하네스 고정·손상·마찰 확인."},
+  {seq:"8.10",mod:"8",   proc:"압축기 하우징·에어 디퓨저 가시 부위 손상·고정 확인."},
+  {seq:"8.11",mod:"8",   proc:"연소실 하우징·방화 차폐막 균열·열점·화상 부위·좌굴 확인."},
+  {seq:"8.12",mod:"8",   proc:"열전대 버스 바 손상·고정 확인."},
+  {seq:"8.13",mod:"8",   proc:"주 연료 매니폴드 고정·누유 흔적 확인."},
+  {seq:"8.14",mod:"8",   proc:"엔진 카울링 균열·마찰·비틀림·풀린 패스너 확인. 힌지·인접 구조 확인. 마찰 방지 스트립·씰 열화·고정 확인."},
+  {seq:"8.15",mod:"ALL", proc:"엔진 카울링 고정·닫힘·잠금 확인."},
+  {seq:"8.16",mod:"8",   proc:"NVG등 상태 확인."},
+]},
+{id:10, code:"AREA 9", name:"2번 엔진 (상부)", sub:"No.2 Engine Area (Upper)", accent:"#84cc16", items:[
+  {seq:"9.1", mod:"ALL", proc:"엔진 오일 탱크 규정 레벨 확인. 과충전 금지. ※ 정지 후 30분 내 확인. 초과 시 5분 가동 후 확인."},
+  {seq:"9.2", mod:"ALL", proc:"전방 내측 마운트 상태 확인."},
+  {seq:"9.3", mod:"ALL", proc:"주 연료 필터 바이패스 지시계 돌출 확인. 돌출 시 오염 연료 시스템 점검."},
+  {seq:"9.4", mod:"ALL", proc:"구역 전체 라인·호스 누유·마찰·고정 확인."},
+  {seq:"9.5", mod:"ALL", proc:"엔진·액세서리 기어박스 구역 누유·손상·고정 확인."},
+  {seq:"9.6", mod:"8",   proc:"주 전기·점화·열전대 하네스 고정·손상·마찰 확인."},
+  {seq:"9.7", mod:"8",   proc:"압축기 하우징·에어 디퓨저 가시 부위 손상·고정 확인."},
+  {seq:"9.8", mod:"8",   proc:"압축기 블리드 밴드·리테이너 스페이서 마모 확인. 연소실 손상·고정 확인."},
+  {seq:"9.9", mod:"8",   proc:"연소실 하우징·방화 차폐막 균열·열점·화상 부위·좌굴 확인."},
+  {seq:"9.10",mod:"8",   proc:"열전대 버스 바 손상·고정 확인."},
+  {seq:"9.11",mod:"8",   proc:"주 연료 매니폴드 고정·누유 흔적 확인."},
+  {seq:"9.12",mod:"ALL", proc:"화재 감지 시스템 감지 소자 구역 전체 마찰·손상·고정 확인."},
+  {seq:"9.13",mod:"ALL", proc:"배기 디퓨저·내부 콘·파워 터빈 블레이드 열점·화상 부위 확인. 테일파이프 이물질 막힘·연료·오일·이물질 존재 확인."},
+  {seq:"9.14",mod:"8",   proc:"엔진 카울링 균열·마찰·비틀림·풀린 패스너 확인. 힌지·인접 구조 확인. 마찰 방지 스트립·씰 확인."},
+  {seq:"9.15",mod:"ALL", proc:"엔진 카울링 고정·닫힘·잠금 확인."},
+]},
+{id:11, code:"AREA 10", name:"후방 로터/파일론 (우)", sub:"Aft Rotor & Pylon Area (Right Side)", accent:"#ec4899", items:[
+  {seq:"10.1",mod:"9",   proc:"우측 작업 플랫폼 도어 층분리·균열·고정 확인. 잠금 핀·플레이트(전·후방) 마모·균열·신장 확인."},
+  {seq:"10.2",mod:"9",   proc:"작업 플랫폼·액세스 도어·페어링·패널 손상·비틀림·균열·층분리·부식 확인. 잠금·잠금 플레이트 상태·고정·닫힘 확인. 씰·마찰 방지 스트립 고정·열화 확인. 지지 케이블·스트랩 마모·절단·마모 확인."},
+  {seq:"10.3",mod:"9",   proc:"후방 파일론 구역 구조 손상·외피 균열·찌그러짐·좌굴·리벳·부식 확인. 도장·스텐실·데칼 확인."},
+  {seq:"10.4",mod:"ALL", proc:"충돌 방지등 상태 확인."},
+  {seq:"10.5",mod:"9",   proc:"편대등 고정·손상·잔류 수분 확인. NVG등 상태 확인."},
+  {seq:"10.6",mod:"ALL", proc:"후방 회전익 헤드 저장조(허브·피치 변환·수직 핀) 정상 오일 레벨 확인. 전체 어셈블리 누유·손상·균열·부식·구성품·하드웨어 고정 확인. 피치 샤프트 노출 부위 균열 확인. 블레이드 점퍼 와이어 고정·절단·꼬임·마모 확인. 시창 명확도·금속 입자 확인. 로터 허브 손상 확인."},
+  {seq:"10.7",mod:"ALL", proc:"원심력 드룹 스톱 스프링·부착 하드웨어 고정 확인. 리미터 스프링 마모·마찰 확인. 드룹 스톱 쉬라우드 장착 시 고정·손상 확인."},
+  {seq:"10.8",mod:"9",   proc:"후방 회전익 헤드 드룹 스톱·인터포저 블록(쉬라우드 제거·블레이드 올린 상태) 손상·마모·고정 확인."},
+  {seq:"10.9",mod:"ALL", proc:"수평 힌지 핀 볼트 P/N 114R2201-1 파손된 헤드·고정 확인. 볼트 헤드 손 압력으로 접착제 여부 확인."},
+  {seq:"10.10",mod:"ALL", proc:"피치 하우징·러그 미끄러진 부싱·균열 확인. 테플론 리미터 손상·피치 혼 가장자리 초과 변형 확인."},
+  {seq:"10.11",mod:"ALL", proc:"로터 블레이드 쇼크 업소버 누유·정상 오일 레벨 확인. 노출된 피스톤 로드 청결 확인. 상부 부착 러그 부싱 P/N 145R3116-10 미끄러짐·풀림 확인. 벤트 밸브 정상 위치 확인. 잠금 와셔 탱 피스톤 슬롯 걸림 확인. 베어링 상태 확인."},
+  {seq:"10.12",mod:"ALL", proc:"로터 블레이드 손상·균열·분리 확인. 트림 탭 균열·손상·분리 확인. 팁 커버 손상·고정 확인. 노즈 캡 손상·분리 확인. 쇼크 업소버 부착 브래킷·필라멘트 와인딩 충전재 균열·공극 확인. 쇼크 업소버 상부 부싱 미끄러짐·풀림 확인."},
+  {seq:"10.13",mod:"9",   proc:"로터 블레이드 표면 층분리·분리·물집·균열 확인. 노즈·에로전 캡 균열·분리 확인. 트레일링 엣지·트림 탭 균열·비틀림·분리 확인. 전기 리드 브래킷 손상·분리 확인. 루트 엔드 복합재 패드 분리·층분리 확인. 낙뢰 보호 점퍼 스트립 손상·본딩·고정 확인."},
+  {seq:"10.14",mod:"ALL", proc:"피치 변환 링크 마찰·손상·고정 확인. 상부 베어링 라이너 분리 확인. 피치 변환 링크 부츠·날씨 방지 커버 상태 확인."},
+  {seq:"10.15",mod:"ALL", proc:"구동 암·칼라 힌지 지점 과도한 마모 확인. 하드웨어 손상·고정 확인. 베어링 마모·분리된 라이너 확인."},
+  {seq:"10.16",mod:"9",   proc:"회전익 진동 지시계 신호 프로세서 상태·고정 확인."},
+  {seq:"10.17",mod:"ALL", proc:"후방 수직 샤프트·베어링 누유·과열 흔적 확인. 하우징 마운트·인접 구조 균열·좌굴·손상·풀린 하드웨어 확인."},
+  {seq:"10.18",mod:"ALL", proc:"상부 부스트 서보실린더 누유·고정 확인. 잼 센서 돌출 경고 지시계 확인. 노출된 피스톤 로드 청결 확인."},
+  {seq:"10.19",mod:"9",   proc:"상부 부스트 서보실린더 누유·고정·마찰·인접 구조 간섭 확인. 구성품·지지 피팅 마모·손상·균열 확인. 인접 구조 균열·좌굴·리벳 확인. 베어링·부싱 상태·유격 확인."},
+  {seq:"10.20",mod:"ALL", proc:"파일론 구역 비행조종 벨크랭크·연결 링크·아이들러 균열·고정 확인. 연결 링크 스웨지 인서트 풀림 흔적 확인."},
+  {seq:"10.21",mod:"ALL", proc:"파일론 구역 벨크랭크 지지대·인접 구조 고정·과도한 마모·균열 확인."},
+  {seq:"10.22",mod:"ALL", proc:"종방향 사이클릭 트림 요크 손상·부식 확인. 요크 부착 하드웨어 고정·풀림·마모 흔적 확인."},
+  {seq:"10.23",mod:"ALL", proc:"유틸리티·No.2 비행 부스트 냉각 팬 고정·부식·손상 확인. 안전 스크린 확인. 인접 구조 확인. 액세스 카울링 손상·고정 확인."},
+  {seq:"10.24",mod:"ALL", proc:"No.2 비행 부스트 파워 제어 모듈 누유·고정 확인. 하우징 균열·손상 확인. 장착 구조 균열·좌굴 확인. 어큐뮬레이터 정상 예압 확인. 필터·펌프 결함 지시계 돌출 확인."},
+  {seq:"10.25",mod:"ALL", proc:"No.2 비행유압 PTU 누유·고정 확인."},
+  {seq:"10.26",mod:"ALL", proc:"No.2 비행·유틸리티 조종 저장조 공기 방출까지 운용."},
+  {seq:"10.27",mod:"ALL", proc:"No.2 비행조종 유압 저장조·냉각기 정상 유량·누유·고정 확인. 장착 구조 균열·좌굴·부식 확인. 공기 덕트 확인. 유틸리티 어큐뮬레이터 정상 예압 확인. 필터·펌프 결함 지시계 확인."},
+  {seq:"10.28",mod:"ALL", proc:"파일론 유압 격실 라인 누유·마찰·정상 지지 확인."},
+  {seq:"10.29",mod:"ALL", proc:"엔진·엔진 트랜스미션 냉각 팬 배기구 고정·손상·이물질 막힘 확인. 냉각 팬 임펠러-하우징 간섭 흔적 확인."},
+  {seq:"10.30",mod:"ALL", proc:"No.2 엔진·엔진 트랜스미션 오일 냉각기 어셈블리 상태·누유·이물질·손상된 코어·고정 확인. 하우징 균열·부식 확인. 이송 튜브 확인. 오일 압력 스위치/트랜스듀서 확인."},
+  {seq:"10.31",mod:"ALL", proc:"No.2 엔진·엔진 트랜스미션 시창(3개소) 정상 오일 레벨 확인. ※ 과충전 방지: 정지 후 30분 내 확인."},
+  {seq:"10.32",mod:"ALL", proc:"No.2 엔진·엔진 트랜스미션 주 윤활 필터 돌출 경고 지시계(3개소) 확인."},
+  {seq:"10.33",mod:"ALL", proc:"입출력 어댑터·결합 트랜스미션·커플링 플레이트·엔진 구동 샤프트 가시 부위 균열·좌굴·하드웨어 고정 확인. ※ 인보드 드라이브 샤프트 러그·어댑터 균열 특별 점검."},
+  {seq:"10.34",mod:"ALL", proc:"결합 트랜스미션 구역 누유 흔적·구성품 고정·손상·풀린 하드웨어·이물질 확인. 드립 팬 잔류 유체 확인. 팬 구동 샤프트 상태 확인."},
+  {seq:"10.35",mod:"9",   proc:"결합 트랜스미션 하우징·마운트 러그·장착 하드웨어 풀림·균열·손상·부식 확인. 인접 구조 확인."},
+  {seq:"10.36",mod:"9",   proc:"엔진 트랜스미션 오일 흡입구 스크린 지지대(좌·우) 고정·누유 확인."},
+  {seq:"10.37",mod:"9",   proc:"결합 트랜스미션 구역 전기 배선·커넥터 고정·마찰·지지 확인."},
+  {seq:"10.38",mod:"ALL", proc:"칩 감지기·이물질 스크린 상태 확인."},
+  {seq:"10.39",mod:"ALL", proc:"클램쉘/파일론 도어·힌지·잠금 핀·잠금 플레이트 손상·균열·신장·마모 확인. 하부 액세스 도어 고무 패드 장착·고정·마모 확인. 외부 도어 스트랩·잠금장치 균열·고정 확인."},
+]},
+{id:12, code:"AREA 11", name:"1번 엔진 (상부)", sub:"No.1 Engine Area (Upper)", accent:"#22c55e", items:[
+  {seq:"11.1",mod:"ALL", proc:"전방 내측 마운트 상태 확인."},
+  {seq:"11.2",mod:"ALL", proc:"주 연료 필터 바이패스 지시계 돌출 확인. 돌출 시 오염 연료 시스템 점검."},
+  {seq:"11.3",mod:"ALL", proc:"구역 전체 라인·호스 누유·마찰·고정 확인."},
+  {seq:"11.4",mod:"ALL", proc:"엔진·액세서리 기어박스 구역 누유·손상·고정 확인."},
+  {seq:"11.5",mod:"7",   proc:"주 전기·점화·열전대 하네스 고정·손상·마찰 확인."},
+  {seq:"11.6",mod:"7",   proc:"압축기 하우징·에어 디퓨저 가시 부위 손상·고정 확인."},
+  {seq:"11.7",mod:"7",   proc:"연소실 하우징·방화 차폐막 균열·열점·화상 부위·좌굴 확인."},
+  {seq:"11.8",mod:"7",   proc:"열전대 버스 바 손상·고정 확인."},
+  {seq:"11.9",mod:"7",   proc:"주 연료 매니폴드 고정·누유 흔적 확인."},
+  {seq:"11.10",mod:"ALL", proc:"화재 감지 시스템 감지 소자 마찰·손상·고정 확인."},
+  {seq:"11.11",mod:"ALL", proc:"배기 디퓨저·내부 콘·파워 터빈 블레이드 열점·화상 부위 확인. 테일파이프 이물질·연료·오일·이물질 확인."},
+  {seq:"11.12",mod:"7",   proc:"엔진 카울링 균열·마찰·비틀림·풀린 패스너 확인. 힌지·인접 구조 확인. 마찰 방지 스트립·씰 확인."},
+  {seq:"11.13",mod:"ALL", proc:"엔진 카울링 고정·닫힘·잠금 확인."},
+]},
+{id:13, code:"AREA 12", name:"후방 로터/파일론 (좌)", sub:"Aft Rotor & Pylon Area (Left Side)", accent:"#a855f7", items:[
+  {seq:"12.1",mod:"ALL", proc:"좌측 작업 플랫폼 도어 층분리·균열·고정 확인. 잠금 핀·플레이트(전·후방) 마모·균열·신장 확인."},
+  {seq:"12.2",mod:"9",   proc:"작업 플랫폼·액세스 도어·페어링·패널 손상·비틀림·균열·층분리·부식 확인. 잠금·잠금 플레이트 상태·고정 확인. 씰·마찰 방지 스트립 고정·열화 확인. 지지 케이블·스트랩 마모·절단·마모 확인."},
+  {seq:"12.3",mod:"9",   proc:"후방 파일론 구역 구조 손상·외피 균열·찌그러짐·좌굴·리벳·부식 확인. 도장·스텐실·데칼 확인."},
+  {seq:"12.4",mod:"ALL", proc:"후방 회전익 헤드 저장조(허브·피치 변환·수직 핀) 정상 오일 레벨 확인. 전체 어셈블리 누유·손상·균열·부식·구성품·하드웨어 고정 확인. 피치 샤프트 노출 부위 균열 확인. 블레이드 점퍼 와이어 고정·절단·꼬임·마모 확인. 시창 명확도·금속 입자 확인. 로터 허브 손상 확인."},
+  {seq:"12.5",mod:"ALL", proc:"수평 힌지 핀 볼트 P/N 114R2201-1 파손된 헤드·고정 확인."},
+  {seq:"12.6",mod:"ALL", proc:"피치 하우징·러그 미끄러진 부싱·균열 확인. 테플론 리미터 손상·변형 확인."},
+  {seq:"12.7",mod:"ALL", proc:"원심력 드룹 스톱 스프링·부착 하드웨어 고정 확인. 리미터 스프링 마모·마찰 확인. 드룹 스톱 쉬라우드 고정·손상 확인."},
+  {seq:"12.8",mod:"ALL", proc:"로터 블레이드 쇼크 업소버 누유·정상 오일 레벨 확인. 노출된 피스톤 로드 청결 확인. 상부 부착 러그 부싱 풀림 확인. 벤트 밸브 정상 위치 확인. 잠금 와셔 탱 확인. 베어링 상태 확인."},
+  {seq:"12.9",mod:"ALL", proc:"로터 블레이드 손상·균열·분리 확인. 트림 탭·팁 커버·노즈 캡·쇼크 업소버 부착 브래킷 확인."},
+  {seq:"12.10",mod:"9",  proc:"로터 블레이드 표면 층분리·분리·물집·균열 확인. 노즈·에로전 캡·트레일링 엣지·트림 탭 확인. 전기 리드 브래킷·루트 엔드 복합재 패드·낙뢰 보호 점퍼 스트립 확인."},
+  {seq:"12.11",mod:"ALL", proc:"피치 변환 링크 마찰·손상·고정 확인. 상부 베어링 라이너 분리 확인. 피치 변환 링크 부츠·날씨 방지 커버 상태 확인."},
+  {seq:"12.12",mod:"9",  proc:"날씨 방지 커버 마찰·균열·층분리 확인. 부착 하드웨어·인접 고정 페어링 균열·마찰 확인."},
+  {seq:"12.13",mod:"ALL", proc:"후방 수직 샤프트·베어링 누유·과열 흔적 확인. 하우징 마운트·인접 구조 확인. 압력 스위치·오일 필터 누유·고정 확인."},
+  {seq:"12.14",mod:"ALL", proc:"상부 부스트 서보실린더 누유·고정 확인. 잼 센서 돌출 경고 지시계 확인. 노출된 피스톤 로드 청결 확인."},
+  {seq:"12.15",mod:"9",  proc:"상부 부스트 서보실린더 누유·고정·마찰·간섭 확인. 구성품·지지 피팅·인접 구조 확인. 베어링·부싱 유격 확인."},
+  {seq:"12.16",mod:"ALL", proc:"종방향 사이클릭 트림 링크 고정 확인. 종방향 사이클릭 트림 액추에이터·커넥터 고정 확인. 액추에이터·링크 와이어 번들·로드 엔드 마찰 흔적 확인."},
+  {seq:"12.17",mod:"ALL", proc:"종방향 사이클릭 트림 요크 손상·부식 확인. 요크 부착 하드웨어 고정·풀림·마모 흔적 확인."},
+  {seq:"12.18",mod:"ALL", proc:"파일론 구역 비행조종 벨크랭크·연결 링크·아이들러 균열·고정 확인. 연결 링크 스웨지 인서트 풀림 흔적 확인."},
+  {seq:"12.19",mod:"ALL", proc:"파일론 구역 벨크랭크 지지대·인접 구조 고정·과도한 마모·균열 확인."},
+  {seq:"12.20",mod:"ALL", proc:"유틸리티·비행조종 유압 저장조·냉각기 정상 유량·누유·고정 확인. 장착 구조 균열·좌굴·부식 확인. 공기 덕트 확인."},
+  {seq:"12.21",mod:"ALL", proc:"No.2 비행 유압 PTU 누유·고정 확인."},
+]},
+{id:14, code:"AREA 13", name:"터  널", sub:"Tunnel Area", accent:"#64748b", items:[
+  {seq:"13.1",mod:"ALL", proc:"터널 하부 이물질 확인. 동조 샤프트 마찰·손상 확인. 어댑터·플레이트 균열·풀린 하드웨어 확인. 리테이너 너트 코터 핀 확인. 쇼크 마운트 풀림·자유로운 움직임 확인. 러버 절단·균열·금속 분리·브래킷 접촉 흔적 확인. 베어링 과열 흔적·지지 브래킷 균열·굽힘·비틀림 확인. 드레인 컵 이물질 확인. 전방 어댑터 전·후방 움직임 확인."},
+  {seq:"13.2",mod:"ALL", proc:"터널 구역 튜브·호스 누유·마찰·지지 확인."},
+  {seq:"13.3",mod:"ALL", proc:"터널 구역 조종 연결 링크·아이들러·조종 암 풀림·손상·부식·간섭 흔적 확인. 연결 링크 스웨지 인서트 풀림 흔적 확인."},
+  {seq:"13.4",mod:"ALL", proc:"터널 구역 배선·커넥터 고정·마찰·지지·절연 확인. 연결 링크 본딩 와이어 고정·절연 확인."},
+  {seq:"13.5",mod:"ALL", proc:"액세스 커버·스트럿 손상 확인. 스트럿 당김 해제 링 고정 주의 확인. 닫힘·잠금 확인."},
+  {seq:"13.6",mod:"10",  proc:"터널 액세스 커버 손상·균열·비틀림·층분리·고정 확인. 잠금·수용부 풀림·마모·정상 작동 확인. 씰 절단·균열·열화·고정 확인. 지지 스트럿 고정·풀린 하드웨어 확인."},
+  {seq:"13.7",mod:"10",  proc:"편대등 고정·손상·잔류 수분 확인."},
+  {seq:"13.8",mod:"ALL", proc:"안테나·지지대 손상·고정·전기 커넥터 상태 확인."},
+]},
+{id:15, code:"AREA 14", name:"전방 파일론 (좌)", sub:"Forward Pylon Area (Left Side)", accent:"#f43f5e", items:[
+  {seq:"14.1",mod:"ALL", proc:"전방 트랜스미션 페어링 작업 플랫폼·액세스 도어·패널 손상·닫힘·잠금 확인. 잠금·잠금 플레이트 고정·상태 확인. NVG등 상태 확인."},
+  {seq:"14.2",mod:"10",  proc:"전방 트랜스미션 페어링 작업 플랫폼 씰·마찰 방지 스트립 고정·열화 확인. 지지 케이블 마모·절단·마모 확인."},
+  {seq:"14.3",mod:"10",  proc:"전체 구역 구조 손상·외피 균열·찌그러짐·좌굴·리벳·부식 확인. 흡입구 스크린 손상·고정 확인. 도장·스텐실·데칼 확인."},
+  {seq:"14.4",mod:"ALL", proc:"전방 트랜스미션 냉각기 공기 흡입구(STA 120 후방) 청결·이물질 확인. 전체 격실 이물질 확인."},
+  {seq:"14.5",mod:"ALL", proc:"브레이크 어큐뮬레이터 정상 압력 확인."},
+  {seq:"14.6",mod:"ALL", proc:"2단계·1단계 벨크랭크·연결 링크 손상·고정 확인."},
+  {seq:"14.7",mod:"ALL", proc:"3단계 믹싱 벨크랭크·링크·지지 피팅 균열·부식·고정·간섭 흔적 확인. 컨트롤 스톱 고정·손상 확인."},
+  {seq:"14.8",mod:"ALL", proc:"비행조종 연결 링크·벨크랭크(2단계~서보실린더) 손상·마찰·고정 확인."},
+  {seq:"14.9",mod:"ALL", proc:"3단계 믹싱 벨크랭크·링크 손상·마찰·고정·간섭 흔적 확인. 컨트롤 스톱 손상·고정 확인. 인접 구역 손상·이물질 확인."},
+  {seq:"14.10",mod:"ALL", proc:"3단계 믹싱 컴플렉스 지지대·인접 구조 좌굴·균열 확인."},
+  {seq:"14.11",mod:"ALL", proc:"유압 격실 배선·커넥터 고정·마찰·지지·절연 확인."},
+  {seq:"14.12",mod:"ALL", proc:"No.1 비행 부스트 냉각 팬 고정·부식·손상 확인. 안전 스크린·인접 구조 확인."},
+  {seq:"14.13",mod:"ALL", proc:"전방 트랜스미션 구역 라인 누유·마찰·꺾이거나 부러진 클램프·지지 확인."},
+  {seq:"14.14",mod:"ALL", proc:"전방 트랜스미션 구역 배선·커넥터 고정·마찰·지지·절연 확인."},
+  {seq:"14.15",mod:"ALL", proc:"전방 트랜스미션·압력 스위치 구역 누유 흔적·손상·구성품 고정·풀린 하드웨어 확인. 상부 커버·마운트 러그·장착 하드웨어·인접 구조 고정·좌굴·균열·부식 확인. 트랜스미션 토크 박스 구조 비틀림·좌굴·균열·손상·리벳 확인."},
+  {seq:"14.16",mod:"ALL", proc:"전방 오일 냉각기 가시 구역 누유·고정·막히거나 손상된 코어·풀린 하드웨어 확인."},
+  {seq:"14.17",mod:"10",  proc:"전방 트랜스미션 오일 냉각기 마운트 플랜지 균열 확인. 하드웨어 고정 확인."},
+  {seq:"14.18",mod:"ALL", proc:"상부 부스트 서보실린더 누유·고정 확인. 잼 센서 돌출 경고 지시계 확인. 노출된 피스톤 로드 청결 확인."},
+  {seq:"14.19",mod:"10",  proc:"상부 부스트 서보실린더 마찰·인접 구조 간섭 확인. 구성품·지지 피팅 마모·손상·균열 확인. 베어링·부싱 유격 확인."},
+  {seq:"14.20",mod:"ALL", proc:"종방향 사이클릭 트림 링크 고정 확인. 종방향 사이클릭 트림 액추에이터·커넥터 상태·고정 확인. 마찰 흔적 확인."},
+  {seq:"14.21",mod:"10",  proc:"크루즈 가이드 지시계 신호 조정기 상태·고정 확인."},
+  {seq:"14.22",mod:"ALL", proc:"종방향 사이클릭 트림 요크 손상·부식 확인. 요크 부착 하드웨어 고정·풀림·마모 흔적 확인."},
+  {seq:"14.23",mod:"ALL", proc:"구동 암·칼라 힌지 지점 과도한 마모 확인. 하드웨어 손상·고정 확인. 베어링 마모·분리된 라이너 확인."},
+  {seq:"14.24",mod:"ALL", proc:"피치 변환 링크 마찰·손상·고정 확인. 상·하부 베어링 라이너 분리 확인. 피치 변환 링크 부츠·날씨 방지 커버 상태·고정 확인."},
+  {seq:"14.25",mod:"10",  proc:"날씨 방지 커버 마찰·균열·층분리 확인. 부착 하드웨어·인접 고정 페어링 확인."},
+  {seq:"14.26",mod:"ALL", proc:"전방 회전익 헤드 저장조(허브·피치 변환·수직 핀) 정상 오일 레벨 확인. 전체 어셈블리 누유·손상·균열·부식·구성품·하드웨어 고정 확인. 피치 샤프트 노출 부위 균열 확인. 블레이드 점퍼 와이어 고정·절단·꼬임·마모 확인. 시창 명확도·금속 입자 확인. 로터 허브 손상 확인."},
+  {seq:"14.27",mod:"ALL", proc:"전방 드룹 스톱·볼트 손상·마모·고정 확인."},
+  {seq:"14.28",mod:"ALL", proc:"수평 힌지 핀 볼트 P/N 114R2201-1 파손된 헤드·고정 확인."},
+  {seq:"14.29",mod:"ALL", proc:"피치 하우징·러그 미끄러진 부싱·균열 확인. 테플론 리미터 손상·변형 확인."},
+  {seq:"14.30",mod:"ALL", proc:"로터 블레이드 쇼크 업소버 누유·정상 오일 레벨 확인. 노출된 피스톤 로드 청결 확인. 상부 부착 러그 부싱 풀림·벤트 밸브·잠금 와셔 탱·베어링 확인."},
+  {seq:"14.31",mod:"ALL", proc:"로터 블레이드 손상·균열·분리 확인. 트림 탭·팁 커버·노즈 캡·쇼크 업소버 부착 브래킷 확인."},
+  {seq:"14.32",mod:"10",  proc:"로터 블레이드 표면 층분리·분리·물집·균열 확인. 노즈·에로전 캡·트레일링 엣지·트림 탭 확인. 전기 리드 브래킷·루트 엔드 복합재 패드·낙뢰 보호 점퍼 스트립 확인."},
+  {seq:"14.33",mod:"ALL", proc:"No.1 비행조종 유압 저장조·냉각기 정상 유량·누유·고정 확인. 장착 구조·공기 덕트 확인."},
+]},
+{id:16, code:"AREA 15", name:"전방 파일론 (우)", sub:"Forward Pylon Area (Right Side)", accent:"#fb923c", items:[
+  {seq:"15.1",mod:"ALL", proc:"전방 트랜스미션 페어링 작업 플랫폼·액세스 도어·패널 손상·닫힘·잠금 확인. 잠금·잠금 플레이트 고정·상태 확인. NVG등 상태 확인."},
+  {seq:"15.2",mod:"10",  proc:"전방 트랜스미션 페어링 작업 플랫폼 씰·마찰 방지 스트립 고정·열화 확인. 지지 케이블 마모·절단·마모 확인."},
+  {seq:"15.3",mod:"10",  proc:"전체 구역 구조 손상·외피 균열·찌그러짐·좌굴·리벳·부식 확인. 흡입구 스크린·도장·스텐실·데칼 확인."},
+  {seq:"15.4",mod:"ALL", proc:"No.1 비행 부스트 파워 제어 모듈 누유·고정 확인. 어큐뮬레이터 정상 예압 확인. 필터·펌프 결함 지시계 돌출 확인."},
+  {seq:"15.5",mod:"10",  proc:"No.1 비행 부스트 파워 제어 모듈 하우징·장착 구조 균열·손상·좌굴 확인."},
+  {seq:"15.6",mod:"ALL", proc:"No.1 비행 유압 PTU 누유·고정 확인."},
+  {seq:"15.7",mod:"ALL", proc:"전방 트랜스미션 구역 라인 누유·마찰·꺾이거나 부러진 클램프·지지 확인."},
+  {seq:"15.8",mod:"ALL", proc:"종방향 사이클릭 트림 요크 손상·부식 확인. 요크 부착 하드웨어 고정·풀림·마모 흔적 확인."},
+  {seq:"15.9",mod:"ALL", proc:"전방 트랜스미션 오일 냉각기 누유·고정·막히거나 손상된 코어·풀린 하드웨어 확인. 냉각기 마운트 플랜지 균열 확인."},
+  {seq:"15.10",mod:"ALL", proc:"전방 트랜스미션 구역 누유 흔적·손상·구성품 고정 확인. 전방 트랜스미션 상부 커버·마운트 러그·장착 하드웨어·인접 구조 고정·좌굴·균열·부식 확인. 트랜스미션 토크 박스 구조 확인. 전방 트랜스미션 시창 정상 오일 레벨 확인."},
+  {seq:"15.11",mod:"ALL", proc:"상부 부스트 서보실린더 누유·고정 확인. 잼 센서 돌출 경고 지시계 확인. 노출된 피스톤 로드 청결 확인."},
+  {seq:"15.12",mod:"10",  proc:"상부 부스트 서보실린더 마찰·인접 구조 간섭 확인. 구성품·지지 피팅·베어링·부싱 확인."},
+  {seq:"15.13",mod:"ALL", proc:"피치 변환 링크 마찰·손상·고정 확인. 상·하부 베어링 라이너 분리 확인. 피치 변환 링크 부츠·날씨 방지 커버 상태·고정 확인."},
+  {seq:"15.14",mod:"10",  proc:"날씨 방지 커버 마찰·균열·층분리 확인. 부착 하드웨어·인접 고정 페어링 확인."},
+  {seq:"15.15",mod:"ALL", proc:"전방 회전익 헤드 저장조(허브·피치 변환·수직 핀) 정상 오일 레벨 확인. 전체 어셈블리 누유·손상·균열·부식·구성품·하드웨어 고정 확인. 피치 샤프트 노출 부위 균열 확인. 블레이드 점퍼 와이어 확인. 시창 명확도·금속 입자 확인. 로터 허브 손상 확인."},
+  {seq:"15.16",mod:"ALL", proc:"전방 드룹 스톱·볼트 손상·마모·고정 확인."},
+  {seq:"15.17",mod:"ALL", proc:"수평 힌지 핀 볼트 P/N 114R2201-1 파손된 헤드·고정 확인."},
+  {seq:"15.18",mod:"ALL", proc:"피치 하우징·러그 미끄러진 부싱·균열 확인. 테플론 리미터 손상·변형 확인."},
+  {seq:"15.19",mod:"ALL", proc:"로터 블레이드 쇼크 업소버 누유·정상 오일 레벨 확인. 노출된 피스톤 로드·벤트 밸브·잠금 와셔 탱·베어링 확인."},
+  {seq:"15.20",mod:"ALL", proc:"로터 블레이드 손상·균열·분리 확인. 트림 탭·팁 커버·노즈 캡·쇼크 업소버 부착 브래킷 확인."},
+]},
+{id:17, code:"PON", name:"전원 점검", sub:"Power On Checks", accent:"#2dd4bf", items:[
+  {seq:"P1", mod:"ALL", proc:"APU 가동·전기·유압 전원 인가 상태에서 APU 연료·오일 누유 확인."},
+  {seq:"P2", mod:"ALL", proc:"유지보수 패널 정상 압력·온도 지시 확인. PUMP FAULT·FILTER CHANGE 경고등 소등 확인. 지면 접촉 등 점등 확인."},
+  {seq:"P3", mod:"ALL", proc:"유지보수 패널 GND 스위치 TEST 위치에서 지시계 정상 작동 확인. RESET 위치에서 지시계 초기화 확인. 주의/마스터 주의등 시험."},
+  {seq:"P4", mod:"ALL", proc:"비행조종 격실·램프 구역·전방·후방 파일론 유압 격실 유압 누유·풀린 구성품 확인."},
+  {seq:"P5", mod:"ALL", proc:"ILCA 잼 지시계 시험 수행."},
+  {seq:"P6", mod:"ALL", proc:"비행조종 작동 범위·유압 점검 수행. (BH 55-1520-240-10 참조)"},
+  {seq:"P7", mod:"ALL", proc:"카고훅 작동 점검 수행. (BH 55-1520-240-10 참조)"},
+  {seq:"P8", mod:"5",   proc:"윈치 케이블 전 길이 마모·끊어진 가닥 확인."},
+  {seq:"P9", mod:"ALL", proc:"연료 탑재량 확인."},
+  {seq:"P10",mod:"ALL", proc:"히터 작동: 캐빈 히터 작동. (BH 55-1520-240-10 참조)"},
+  {seq:"P11",mod:"ALL", proc:"조종석·캐빈 조명 작동 점검. (BH 55-1520-240-T 참조)"},
+  {seq:"P12",mod:"ALL", proc:"항법등 정상 작동 확인."},
+  {seq:"P13",mod:"ALL", proc:"편대등(좌·후방·우) 정상 작동 확인."},
+  {seq:"P14",mod:"ALL", proc:"위치등 정상 작동 확인(5개소)."},
+  {seq:"P15",mod:"ALL", proc:"충돌 방지등(상·하) 정상 작동 확인."},
+  {seq:"P16",mod:"ALL", proc:"후방 스웨쉬플레이트 손상·과열 흔적·누적 그리스·씰 누유·장착 하드웨어 고정 확인. 거울/내시경으로 회전링~고정링 사이 그리스 덩어리·이물질 확인. 스페리칼 베어링(유니볼) 청결·풀림 확인. 슬라이더 샤프트 박리·점박이·코팅 물집 확인. 테플론 베어링 오염·분리·마모·손상 확인. (추력 최대↑↓ 위치에서 반복)"},
+  {seq:"P17",mod:"ALL", proc:"전방 스웨쉬플레이트 손상·과열 흔적·누적 그리스·씰 누유·장착 하드웨어 고정 확인. 거울/내시경으로 회전링~고정링 사이 그리스 덩어리·이물질 확인. 스페리칼 베어링(유니볼)·슬라이더 샤프트·테플론 베어링 확인."},
+  {seq:"P18",mod:"ALL", proc:"좌측 전기 포드 내 니켈 카드뮴 배터리 충전기 유지보수 등 확인. CHARGING 또는 CHARGE COMPLETE 등 점등 확인."},
+  {seq:"P19",mod:"ALL", proc:"피토 마스트·슬립스트림 포트 가열 기능 점검 수행."},
+]},
+{id:18, code:"FIN", name:"최종 점검", sub:"Final Inspection Requirements", accent:"#94a3b8", items:[
+  {seq:"F1", mod:"ALL", proc:"모든 양식·기록·작업지시서 기재 완료 또는 업데이트 확인. 필요 시 새 양식 작성. 임무 요구사항에 따라 항공기 설정. ※ 모든 카울링·도어·액세스 패널 고정 확인."},
+  {seq:"F2", mod:"ALL", proc:"필요에 따라 보호 커버·블레이드 묶기 장착."},
+  {seq:"F3", mod:"ALL", proc:"필요에 따라 배터리·배터리 충전기 분리."},
+]},
+];
+
+const ALL_ITEMS = AREAS.flatMap(a=>a.items.map(i=>({...i,area:a})));
+const insp={};  // {key: {status, notes}}
+const sigs={};  // {areaId: {dataUrl,name,badge,time}}
+let activeAreaId=null;
+let sumTab='fail';
+const ac={tail:'',date:'',hours:''};
+
+function saveAc(){
+  ac.tail  = document.getElementById('ac-tail').value.trim();
+  ac.date  = document.getElementById('ac-date').value;
+  ac.hours = document.getElementById('ac-hrs').value.trim();
+}
+(function(){
+  const d=new Date(), y=d.getFullYear(),
+    m=String(d.getMonth()+1).padStart(2,'0'),
+    dd=String(d.getDate()).padStart(2,'0');
+  document.getElementById('ac-date').value=`${y}-${m}-${dd}`;
+  ac.date=`${y}-${m}-${dd}`;
+})();
+
+// helper
+const key=(a,i)=>a.id+'-'+i.seq;
+const iD=(a,i)=>insp[key(a,i)]||{};
+function aProg(a){
+  const d=a.items.filter(i=>iD(a,i).status).length;
+  return{d,t:a.items.length,pct:Math.round(d/a.items.length*100)};
+}
+function tProg(){
+  const d=ALL_ITEMS.filter(i=>iD(i.area,i).status).length;
+  return{d,t:ALL_ITEMS.length,pct:Math.round(d/ALL_ITEMS.length*100)};
+}
+function isDone(a){const p=aProg(a);return p.d===p.t&&p.t>0;}
+const nowStr=()=>new Date().toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+
+function goTo(s){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  document.getElementById('screen-'+s).classList.add('active');
+  window.scrollTo(0,0);
+  if(s==='main') renderMain();
+  if(s==='area') renderArea();
+  if(s==='sum'){
+    sumTab='fail';
+    document.querySelectorAll('.sum-tab').forEach(b=>b.classList.remove('active'));
+    document.getElementById('tab-fail').classList.add('active');
+    renderSum();
+  }
+}
+
+// ── MAIN ──────────────────────────────────────────────────
+function renderMain(){
+  const tp=tProg();
+  const circ=2*Math.PI*27;
+  const off=circ-(tp.pct/100)*circ;
+  const rc=tp.pct===100?'#10b981':'#38bdf8';
+  document.getElementById('main-pct').textContent=tp.pct+'%';
+  document.getElementById('main-pct').style.color=rc;
+  document.getElementById('main-cnt').textContent=tp.d+'/'+tp.t+' 완료';
+  document.getElementById('oring-c').setAttribute('stroke-dashoffset',off.toFixed(2));
+  document.getElementById('oring-c').setAttribute('stroke',rc);
+  document.getElementById('oring-pct').textContent=tp.pct+'%';
+  document.getElementById('oring-pct').style.color=rc;
+  document.getElementById('oring-bar').style.width=tp.pct+'%';
+  document.getElementById('oring-bar').style.background=tp.pct===100?'#10b981':'linear-gradient(90deg,#38bdf8,#0ea5e9)';
+  const fC=ALL_ITEMS.filter(i=>iD(i.area,i).status==='fail').length;
+  const sC=AREAS.filter(a=>sigs[a.id]).length;
+  let inf=AREAS.filter(a=>isDone(a)).length+'/'+AREAS.length+' 구역';
+  if(sC>0) inf+=`  <span style="color:#10b981">✓ 서명 ${sC}</span>`;
+  if(fC>0) inf+=`  <span style="color:#ef4444">불합격 ${fC}</span>`;
+  document.getElementById('oring-info').innerHTML=inf;
+
+  document.getElementById('area-list').innerHTML=AREAS.map(a=>{
+    const p=aProg(a); const done=isDone(a); const sig=sigs[a.id];
+    const fCnt=a.items.filter(i=>iD(a,i).status==='fail').length;
+    const rc2=done?'#10b981':a.accent;
+    const r=18; const circ2=2*Math.PI*r; const off2=(circ2-(p.pct/100)*circ2).toFixed(2);
+    const badges=[
+      done&&sig  ?`<span class="badge badge-sig">✓ 서명</span>`:'',
+      done&&!sig ?`<span class="badge badge-nosig">서명필요</span>`:'',
+      fCnt>0     ?`<span class="badge badge-fail">불합격 ${fCnt}</span>`:'',
+    ].join('');
+    return`<div class="area-card" onclick="openArea(${a.id})"
+      style="border-color:${done?a.accent+'55':'#e2e9f2'};
+        box-shadow:${done?'0 2px 12px '+a.accent+'22':'0 1px 4px rgba(0,0,0,.04)'}">
+      <div class="area-ring">
+        <svg width="44" height="44" style="transform:rotate(-90deg);flex-shrink:0">
+          <circle cx="22" cy="22" r="${r}" stroke="#e8edf3" stroke-width="3.5" fill="none"/>
+          <circle cx="22" cy="22" r="${r}" stroke="${rc2}" stroke-width="3.5" fill="none"
+            stroke-dasharray="${circ2.toFixed(2)}" stroke-dashoffset="${off2}"
+            stroke-linecap="round" style="transition:stroke-dashoffset .5s"/>
+        </svg>
+        <div class="area-ring-txt" style="font-size:9px;color:${rc2}">${p.pct}%</div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px;flex-wrap:wrap">
+          <span style="font-size:9px;color:${a.accent};font-weight:700;letter-spacing:.1em">${a.code}</span>
+          ${badges}
+        </div>
+        <div style="font-size:14px;font-weight:700;color:#1a2332;margin-bottom:1px">${a.name}</div>
+        <div style="font-size:10px;color:#9aabbc">${p.d}/${p.t} 항목 · ${a.sub}</div>
+      </div>
+      <span style="color:#c5cdd8;font-size:14px;flex-shrink:0">›</span>
+    </div>`;
+  }).join('');
+}
+
+function openArea(id){
+  activeAreaId=id;
+  goTo('area');
+}
+
+// ── AREA DETAIL ───────────────────────────────────────────
+function renderArea(){
+  const a=AREAS.find(x=>x.id===activeAreaId); if(!a) return;
+  const p=aProg(a); const done=isDone(a); const sig=sigs[a.id];
+  document.getElementById('area-code-hd').textContent=a.code;
+  document.getElementById('area-code-hd').style.color=a.accent;
+  document.getElementById('area-name-hd').textContent=a.name;
+  document.getElementById('area-pct-hd').textContent=p.pct+'%';
+  document.getElementById('area-pct-hd').style.color=done?'#10b981':a.accent;
+  document.getElementById('area-cnt-hd').textContent=p.d+'/'+p.t;
+  document.getElementById('area-bar').style.width=p.pct+'%';
+  document.getElementById('area-bar').style.background=done?'#10b981':a.accent;
+
+  document.getElementById('cl-list').innerHTML=a.items.map((item,idx)=>{
+    const d=iD(a,item);
+    const sc=d.status==='pass'?'#10b981':d.status==='fail'?'#ef4444':d.status==='na'?'#64748b':null;
+    const isMod=item.mod!=='ALL';
+    return`<div class="cl-item" id="cli-${a.id}-${idx}">
+      <div class="cl-item-hd">
+        <span class="cl-seq" style="color:${a.accent}">${item.seq}</span>
+        <span class="cl-mod${isMod?' mod-n':''}">${item.mod==='ALL'?'ALL':'MOD '+item.mod}</span>
+        <span class="cl-name">${escH(item.proc.substring(0,60))}${item.proc.length>60?'…':''}</span>
+        ${sc?`<span style="font-size:11px;font-weight:700;color:${sc};flex-shrink:0">${d.status==='pass'?'✓':d.status==='fail'?'✕':'—'}</span>`:''}
+      </div>
+      ${item.proc.length>60?`<div class="cl-proc">${escH(item.proc)}</div>`:''}
+      <div class="cl-actions">
+        <button class="cl-btn${d.status==='pass'?' pass':''}" onclick="setS(${a.id},${idx},'pass')">합  격</button>
+        <button class="cl-btn${d.status==='fail'?' fail':''}" onclick="setS(${a.id},${idx},'fail')">불합격</button>
+        <button class="cl-btn${d.status==='na'?' na':''}" onclick="setS(${a.id},${idx},'na')">N/A</button>
+      </div>
+      <div class="cl-note-row">
+        <textarea class="cl-note" rows="2" placeholder="특이사항…"
+          oninput="setN(${a.id},${idx},this.value)">${escH(d.notes||'')}</textarea>
+      </div>
+    </div>`;
+  }).join('');
+
+  // 서명 영역
+  const sa=document.getElementById('sign-area');
+  if(done){
+    if(sig){
+      sa.innerHTML=`<div class="sig-result">
+        <div style="font-size:11px;color:#059669;font-weight:700;margin-bottom:8px">✓ 구역 점검 완료 · 서명됨</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px">
+          <img src="${sig.dataUrl}" style="height:30px;background:#f6f9fc;border-radius:6px;padding:2px 8px;border:1px solid #e2e9f2"/>
+          <div style="text-align:left">
+            <div style="font-size:13px;font-weight:700;color:#1a2332">${sig.name}${sig.badge?' ('+sig.badge+')':''}</div>
+            <div style="font-size:10px;color:#9aabbc">${sig.time}</div>
+          </div>
+        </div>
+      </div>`;
+    } else {
+      sa.innerHTML=`<button onclick="openSig(${a.id})"
+        style="width:100%;padding:13px;background:${a.accent};border:none;border-radius:12px;
+          color:#fff;font-weight:700;font-size:15px;cursor:pointer;
+          box-shadow:0 4px 14px ${a.accent}44;font-family:inherit">
+        ✏ 서명 · 구역 점검 확인
+      </button>`;
+    }
+  } else { sa.innerHTML=''; }
+}
+
+function escH(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function setS(aId,idx,val){
+  const a=AREAS.find(x=>x.id===aId); if(!a) return;
+  const item=a.items[idx]; if(!item) return;
+  const k=key(a,item);
+  if(!insp[k]) insp[k]={};
+  insp[k].status=val;
+  renderArea();
+  renderMain();
+}
+function setN(aId,idx,val){
+  const a=AREAS.find(x=>x.id===aId); if(!a) return;
+  const item=a.items[idx]; if(!item) return;
+  const k=key(a,item);
+  if(!insp[k]) insp[k]={};
+  insp[k].notes=val;
+}
+
+// ── SUMMARY ───────────────────────────────────────────────
+function switchTab(t){
+  sumTab=t;
+  document.querySelectorAll('.sum-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  renderSum();
+}
+
+function renderSum(){
+  const ai=ac;
+  document.getElementById('sum-ac').innerHTML=[
+    ai.tail?`<span>✈ <b>${ai.tail}</b></span>`:'',
+    ai.date?`<span>📅 ${ai.date.replace(/-/g,'.')}</span>`:'',
+    ai.hours?`<span>⏱ ${ai.hours} hrs</span>`:'',
+  ].filter(Boolean).join('<span style="color:#dde4ed;margin:0 3px">│</span>')||'<span style="color:#b0c0d0">호기·날짜·기체시간 미입력</span>';
+
+  const tF=ALL_ITEMS.filter(i=>iD(i.area,i).status==='fail').length;
+  const tN=ALL_ITEMS.filter(i=>{const d=iD(i.area,i);return d.notes&&d.notes.trim();}).length;
+  const tD=ALL_ITEMS.filter(i=>iD(i.area,i).status).length;
+  const tP=ALL_ITEMS.filter(i=>iD(i.area,i).status==='pass').length;
+  document.getElementById('sum-stats').innerHTML=[
+    {n:tD+'/'+ALL_ITEMS.length,l:'완료',c:'#38bdf8'},
+    {n:tF,l:'불합격',c:'#ef4444'},
+    {n:tN,l:'특이사항',c:'#f59e0b'},
+    {n:tP,l:'합격',c:'#10b981'},
+  ].map(s=>`<div class="stat-box"><div style="font-size:21px;font-weight:800;color:${s.c}">${s.n}</div><div style="font-size:10px;color:#9aabbc;margin-top:3px">${s.l}</div></div>`).join('');
+
+  let rows=[];
+  AREAS.forEach(a=>a.items.forEach(item=>{
+    const d=iD(a,item);
+    if(sumTab==='fail'&&d.status!=='fail') return;
+    if(sumTab==='notes'&&!(d.notes&&d.notes.trim())) return;
+    rows.push({a,item,d});
+  }));
+
+  const byArea={};
+  rows.forEach(r=>{
+    if(!byArea[r.a.id]) byArea[r.a.id]={a:r.a,rows:[]};
+    byArea[r.a.id].rows.push(r);
+  });
+
+  const msgs={fail:'불합격 항목 없음 ✓',notes:'특이사항 없음 ✓',all:'점검 항목 없음'};
+  document.getElementById('sum-list').innerHTML=rows.length===0
+    ?`<div class="sum-empty">${msgs[sumTab]}</div>`
+    :Object.values(byArea).map(({a,rows})=>`
+      <div class="sum-sec">${a.code} · ${a.name}</div>
+      ${rows.map(({item,d})=>{
+        const iF=d.status==='fail',iP=d.status==='pass',iN=d.status==='na';
+        const sc=iF?'#ef4444':iP?'#10b981':iN?'#64748b':'#9aabbc';
+        const icon=iF?'✕':iP?'✓':iN?'—':'?';
+        const sl=iF?'불합격':iP?'합격':iN?'N/A':'미검사';
+        return`<div class="sum-row" onclick="openArea(${a.id});goTo('area')">
+          <div class="sum-icon" style="background:${sc}18;color:${sc};border:1px solid ${sc}44">${icon}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12px;font-weight:700;color:#1a2332;margin-bottom:2px">${item.seq} · ${item.proc.substring(0,50)}${item.proc.length>50?'…':''}</div>
+            <div style="font-size:10px;color:#9aabbc">${a.name} · <span style="color:${sc};font-weight:700">${sl}</span></div>
+            ${d.notes&&d.notes.trim()?`<div class="sum-note-txt">📝 ${d.notes.trim()}</div>`:''}
+          </div>
+          <span style="color:#c5cdd8;font-size:13px;flex-shrink:0">›</span>
+        </div>`;
+      }).join('')}`).join('');
+
+  const sigList=AREAS.filter(a=>sigs[a.id]);
+  document.getElementById('sum-sigs').innerHTML=sigList.length?`
+    <div class="sum-sec">서 명 현 황</div>
+    ${sigList.map(a=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;
+        background:#f0fdf4;border:1px solid #86efac;border-radius:10px;margin-bottom:7px">
+        <div style="width:7px;height:7px;border-radius:50%;background:${a.accent};flex-shrink:0"></div>
+        <img src="${sigs[a.id].dataUrl}" style="height:24px;background:#fff;border-radius:5px;padding:2px 7px;border:1px solid #e2e9f2"/>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:#1a2332">${sigs[a.id].name}${sigs[a.id].badge?' ('+sigs[a.id].badge+')':''}</div>
+          <div style="font-size:10px;color:#9aabbc">${a.name} · ${sigs[a.id].time}</div>
+        </div>
+      </div>`).join('')}
+  `:'';
+}
+
+// ── SIGNATURE ────────────────────────────────────────────
+let sigAreaId=null,sigDirty=false,sigDrawing=false;
+function openSig(aId){
+  sigAreaId=aId;
+  const a=AREAS.find(x=>x.id===aId);
+  document.getElementById('sig-dot').style.background=a.accent;
+  document.getElementById('sig-area-name').textContent=a.name;
+  document.getElementById('sig-canvas-wrap').style.borderColor=a.accent+'55';
+  document.getElementById('sig-ok').style.background=a.accent;
+  document.getElementById('sig-name').value='';
+  document.getElementById('sig-badge').value='';
+  clearSig();
+  document.getElementById('sig-modal').classList.add('open');
+}
+function closeSig(){ document.getElementById('sig-modal').classList.remove('open'); }
+function clearSig(){
+  const cv=document.getElementById('sig-canvas');
+  cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+  sigDirty=false;
+  document.getElementById('sig-hint').style.display='flex';
+}
+function saveSig(){
+  const name=document.getElementById('sig-name').value.trim();
+  if(!name){alert('성명을 입력하세요.');return;}
+  if(!sigDirty){alert('서명을 해주세요.');return;}
+  const badge=document.getElementById('sig-badge').value.trim();
+  sigs[sigAreaId]={dataUrl:document.getElementById('sig-canvas').toDataURL('image/png'),name,badge,time:nowStr()};
+  closeSig(); renderArea(); renderMain();
+}
+const cv=document.getElementById('sig-canvas');
+function gP(e){const r=cv.getBoundingClientRect(),sx=cv.width/r.width,sy=cv.height/r.height,s=e.touches?e.touches[0]:e;return{x:(s.clientX-r.left)*sx,y:(s.clientY-r.top)*sy};}
+cv.addEventListener('mousedown',e=>{sigDrawing=true;const p=gP(e);const ctx=cv.getContext('2d');ctx.beginPath();ctx.moveTo(p.x,p.y);});
+cv.addEventListener('mousemove',e=>{
+  if(!sigDrawing)return;sigDirty=true;
+  document.getElementById('sig-hint').style.display='none';
+  const a=AREAS.find(x=>x.id===sigAreaId);
+  const ctx=cv.getContext('2d');ctx.lineWidth=2.5;ctx.lineCap='round';
+  ctx.strokeStyle=a?a.accent:'#3b82f6';
+  const p=gP(e);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x,p.y);
+});
+cv.addEventListener('mouseup',()=>sigDrawing=false);
+cv.addEventListener('mouseleave',()=>sigDrawing=false);
+cv.addEventListener('touchstart',e=>{e.preventDefault();sigDrawing=true;const p=gP(e);const ctx=cv.getContext('2d');ctx.beginPath();ctx.moveTo(p.x,p.y);},{passive:false});
+cv.addEventListener('touchmove',e=>{
+  e.preventDefault();if(!sigDrawing)return;sigDirty=true;
+  document.getElementById('sig-hint').style.display='none';
+  const a=AREAS.find(x=>x.id===sigAreaId);
+  const ctx=cv.getContext('2d');ctx.lineWidth=2.5;ctx.lineCap='round';
+  ctx.strokeStyle=a?a.accent:'#3b82f6';
+  const p=gP(e);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x,p.y);
+},{passive:false});
+cv.addEventListener('touchend',e=>{e.preventDefault();sigDrawing=false;},{passive:false});
+
+// INIT
+renderMain();
+</script>
+</body>
+</html>
